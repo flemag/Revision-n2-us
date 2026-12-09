@@ -3,7 +3,7 @@ name: Refresh npm lockfile
 on:
   push:
     branches:
-      - security/fix-tanstack-start-xss
+      - main
 
 permissions:
   contents: write
@@ -15,7 +15,6 @@ jobs:
       - name: Checkout branch
         uses: actions/checkout@v4
         with:
-          ref: security/fix-tanstack-start-xss
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
