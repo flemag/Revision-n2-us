@@ -31,18 +31,29 @@ export function FitChapter() {
           </Step>
           <Step title="Références normatives">
             <DataTable
-              headers={["Référence", "Rôle"]}
+              headers={["Référence", "Rôle", "Statut au 09/12/2026"]}
               rows={[
-                ["NF EN ISO 9712", "Certification du personnel"],
-                ["ISO 2400:2025", "Bloc étalon n° 1 (V1)"],
-                ["ISO 7963:2022", "Bloc étalon n° 2 (V2)"],
-                ["NF EN ISO 22232-1:2020", "Caractérisation — appareils"],
-                ["NF EN ISO 22232-2:2020", "Caractérisation — traducteurs"],
-                ["NF EN ISO 22232-3:2020", "Caractérisation — équipement complet"],
-                ["NF EN 10160:1999", "US des produits plats acier, 6 ≤ e ≤ 200 mm (édition publiée actuelle)"],
-                ["NF EN 10228-3:2016", "US des pièces forgées ferritiques / martensitiques"],
+                ["NF EN ISO 9712", "Certification du personnel", "Édition publiée : 2021"],
+                ["ISO 2400:2025", "Bloc étalon n° 1 (V1)", "Édition publiée : 2025"],
+                ["ISO 7963:2022", "Bloc étalon n° 2 (V2)", "Édition publiée : 2022"],
+                ["NF EN ISO 22232-1:2020", "Caractérisation — appareils", "Publiée ; révision en cours : ISO/WD 22232-1 (projet de travail)"],
+                ["NF EN ISO 22232-2:2020", "Caractérisation — traducteurs", "Publiée ; révision en préparation : ISO/AWI 22232-2"],
+                ["NF EN ISO 22232-3:2020", "Caractérisation — équipement complet", "Publiée ; révision en préparation : ISO/AWI 22232-3"],
+                ["NF EN 10160:1999", "US des produits plats acier, 6 ≤ e ≤ 200 mm (édition publiée actuelle)", "Édition publiée ; vérifier le référentiel contractuel"],
+                ["NF EN 10228-3:2016", "US des pièces forgées ferritiques / martensitiques", "Édition publiée ; vérifier le référentiel contractuel"],
               ]}
             />
+            <Callout kind="info">
+              <p className="mb-0">
+                <strong>À retenir — ISO 22232 :</strong> les éditions 2020 des parties 1, 2 et 3
+                restent les éditions publiées actuellement. L'ISO a toutefois lancé leur révision.
+                La partie 1 est au stade <strong>WD</strong> (projet de travail) ; les parties 2 et 3
+                sont au stade <strong>AWI</strong> (travaux approuvés / en préparation). Ces projets
+                ne sont pas des normes publiées et ne remplacent pas encore les éditions 2020.
+                Pour un contrôle réel, appliquer l'édition exigée par le contrat, le code et la
+                procédure approuvée.
+              </p>
+            </Callout>
           </Step>
           <Step title="Qualification">
             <ul className="mb-0">
@@ -90,7 +101,7 @@ export function FitChapter() {
               <li>
                 Bloc étalon n°1 / V1 : réglages et vérifications selon la procédure applicable et les
                 caractéristiques de l'équipement — notamment distance, linéarité et paramètres requis
-                par l'ISO 22232-3:2020.
+                par l'ISO 22232-3:2020 (édition publiée actuelle à la date de mise à jour ; révision en cours).
               </li>
               <li>Cale à gradins : CAD, courbe infinie et courbe Ø5, sur 5 points.</li>
             </ul>
