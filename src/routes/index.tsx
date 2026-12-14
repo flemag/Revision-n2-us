@@ -46,6 +46,12 @@ function Home() {
               <ArrowRight className="size-4" />
             </Link>
             <Link
+              to="/formateur"
+              className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "no-underline")}
+            >
+              Mon formateur
+            </Link>
+            <Link
               to="/atelier"
               className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "no-underline")}
             >

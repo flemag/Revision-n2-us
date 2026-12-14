@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { GraduationCap, Menu, Moon, Sun, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { ALL_NAV, CHAPTERS, TOOLS } from "@/lib/nav";
 import { reviewedCount, useAppStore } from "@/lib/store";
@@ -46,6 +46,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {open ? <X className="size-4" /> : <Menu className="size-4" />}
         </button>
         <span className="font-sans text-sm font-bold">Cahier US · Révisions</span>
+        <Link
+          to="/formateur"
+          className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-sm)] bg-ol px-3 font-sans text-xs font-semibold text-white no-underline"
+        >
+          <GraduationCap className="size-4" />
+          Mon formateur
+        </Link>
       </header>
       {open ? (
         <button
