@@ -177,6 +177,15 @@ export const CHAPTERS: NavItem[] = [
 
 export const TOOLS: NavItem[] = [
   {
+    slug: "formateur",
+    href: "/formateur",
+    num: "✦",
+    title: "Mon formateur",
+    short: "Formateur",
+    dek: "Formateur intelligent local : compétences, erreurs identifiées, révisions espacées.",
+    keywords: ["formateur", "competences", "revisions", "lacunes", "progression", "diagnostic"],
+  },
+  {
     slug: "formulaire",
     href: "/formulaire",
     num: "Σ",

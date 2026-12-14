@@ -43,7 +43,7 @@ export function FitChapter() {
                 ["NF EN 10228-3:2016", "US des pièces forgées ferritiques / martensitiques", "Édition publiée ; vérifier le référentiel contractuel"],
               ]}
             />
-            <Callout kind="info">
+            <Callout kind="savoir">
               <p className="mb-0">
                 <strong>À retenir — ISO 22232 :</strong> les éditions 2020 des parties 1, 2 et 3
                 restent les éditions publiées actuellement. L'ISO a toutefois lancé leur révision.

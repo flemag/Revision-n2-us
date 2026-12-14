@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AtelierRouteImport } from './routes/atelier'
+import { Route as FormateurRouteImport } from './routes/formateur'
 import { Route as FormulaireRouteImport } from './routes/formulaire'
 import { Route as GlossaireRouteImport } from './routes/glossaire'
 import { Route as QuizRouteImport } from './routes/quiz'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const AtelierRoute = AtelierRouteImport.update({
   id: '/atelier',
   path: '/atelier',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FormateurRoute = FormateurRouteImport.update({
+  id: '/formateur',
+  path: '/formateur',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FormulaireRoute = FormulaireRouteImport.update({
@@ -50,6 +56,7 @@ const ChapitreSlugRoute = ChapitreSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/atelier': typeof AtelierRoute
+  '/formateur': typeof FormateurRoute
   '/formulaire': typeof FormulaireRoute
   '/glossaire': typeof GlossaireRoute
   '/quiz': typeof QuizRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/atelier': typeof AtelierRoute
+  '/formateur': typeof FormateurRoute
   '/formulaire': typeof FormulaireRoute
   '/glossaire': typeof GlossaireRoute
   '/quiz': typeof QuizRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/atelier': typeof AtelierRoute
+  '/formateur': typeof FormateurRoute
   '/formulaire': typeof FormulaireRoute
   '/glossaire': typeof GlossaireRoute
   '/quiz': typeof QuizRoute
@@ -77,6 +86,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/atelier'
+    | '/formateur'
     | '/formulaire'
     | '/glossaire'
     | '/quiz'
@@ -85,6 +95,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/atelier'
+    | '/formateur'
     | '/formulaire'
     | '/glossaire'
     | '/quiz'
@@ -93,6 +104,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/atelier'
+    | '/formateur'
     | '/formulaire'
     | '/glossaire'
     | '/quiz'
@@ -102,6 +114,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AtelierRoute: typeof AtelierRoute
+  FormateurRoute: typeof FormateurRoute
   FormulaireRoute: typeof FormulaireRoute
   GlossaireRoute: typeof GlossaireRoute
   QuizRoute: typeof QuizRoute
@@ -122,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/atelier'
       fullPath: '/atelier'
       preLoaderRoute: typeof AtelierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/formateur': {
+      id: '/formateur'
+      path: '/formateur'
+      fullPath: '/formateur'
+      preLoaderRoute: typeof FormateurRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/formulaire': {
@@ -158,6 +178,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AtelierRoute: AtelierRoute,
+  FormateurRoute: FormateurRoute,
   FormulaireRoute: FormulaireRoute,
   GlossaireRoute: GlossaireRoute,
   QuizRoute: QuizRoute,
