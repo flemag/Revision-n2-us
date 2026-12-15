@@ -46,7 +46,8 @@ export function H3({ children, id }: { children: React.ReactNode; id?: string })
   return (
     <h2
       id={id}
-      className="mt-10 mb-3 scroll-mt-24 font-sans text-xl font-semibold tracking-tight"
+      tabIndex={id ? -1 : undefined}
+      className="mt-10 mb-3 scroll-mt-2 font-sans text-xl font-semibold tracking-tight outline-none"
     >
       {children}
     </h2>

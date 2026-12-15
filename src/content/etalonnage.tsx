@@ -97,17 +97,21 @@ export function EtalonnageChapter() {
                 ["−6 dB", "40 % HE", "37 à 43 %"],
                 ["−12 dB", "20 % HE", "17 à 23 %"],
                 ["−18 dB", "10 % HE", "8 à 12 %"],
-                ["−24 dB", "5 % HE", "inf. à 3 %"],
+                ["−24 dB", "5 % HE", "visible, < 8 % HE"],
               ]}
               alignRight={[0, 1]}
             />
             <p className="text-sm text-ink-muted">
-              On teste d'un coup la linéarité de l'ampli et l'exactitude du bouton de gain.
+              On teste d'un coup la linéarité de l'ampli et l'exactitude du bouton de gain. Ces
+              bornes correspondent au tableau classique de linéarité du gain (EN 12668-3, repris
+              dans la caractérisation EN ISO 22232-3) ; à −24 dB, l'écho doit rester visible et
+              sous 8 % HE. Vérifie toujours les critères du référentiel applicable.
             </p>
           </Step>
           <Step title="Rapport signal / bruit">
             <p>
-              Capter la génératrice (Ø 3 ou 1,5 mm), ED max à 20 % HE → noter G1. Palpeur dans le
+              Capter la génératrice du bloc (trou de Ø 1,5 mm sur la V1 usuelle ; certaines
+              variantes de blocs utilisent Ø 3 mm), ED max à 20 % HE → noter G1. Palpeur dans le
               vide, monter le gain jusqu'à ce que l'« herbe » fasse 20 % HE en moyenne → G2.
             </p>
             <Formula title="Écart signal / bruit">ΔG = G1 − G2</Formula>

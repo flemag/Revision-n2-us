@@ -4,6 +4,7 @@ import { Card, Tag } from "@/components/content";
 import { AScanHero } from "@/components/diagrams";
 import { buttonVariants } from "@/components/ui/button";
 import { CHAPTERS, TOOLS } from "@/lib/nav";
+import { guidedProgress, isGuidedResumable } from "@/lib/pedagogy/course-plan";
 import { dueSkills, globalMastery } from "@/lib/pedagogy/engine";
 import { useLearnerStore } from "@/lib/pedagogy/learner-store";
 import { useAppStore } from "@/lib/store";
@@ -15,9 +16,12 @@ function Home() {
   const reviewed = useAppStore((s) => s.reviewed);
   const quizBest = useAppStore((s) => s.quizBest);
   const profile = useLearnerStore((s) => s.profile);
+  const guided = useLearnerStore((s) => s.course.guided);
   const hasProfile = profile.history.length > 0;
   const mastery = hasProfile ? Math.round(globalMastery(profile, Date.now())) : 0;
   const dueCount = hasProfile ? dueSkills(profile, Date.now()).length : 0;
+  const guidedResumable = isGuidedResumable(guided);
+  const guidedProg = guided ? guidedProgress(guided) : null;
 
   return (
     <div>
@@ -88,20 +92,27 @@ function Home() {
           <div className="max-w-xl">
             <h2 className="mt-0 mb-1 font-sans text-base">Mon formateur intelligent</h2>
             <p className="mt-0 mb-0 text-sm text-ink-muted">
-              {hasProfile
-                ? `Maîtrise globale : ${mastery} %. ${
-                    dueCount > 0
-                      ? `${dueCount} révision${dueCount > 1 ? "s" : ""} due${dueCount > 1 ? "s" : ""} aujourd'hui.`
-                      : "Aucune révision due aujourd'hui."
-                  } Ta prochaine séance ciblée t'attend.`
-                : "Un formateur local qui détecte tes lacunes par compétence, identifie tes erreurs fréquentes et espace tes révisions. Commence par un diagnostic : le QCM fait office de premier bilan."}
+              {guidedResumable && guidedProg
+                ? `Ta révision complète guidée est en cours : étape ${guidedProg.done + 1} sur ${guidedProg.total}. Reprends-la exactement où tu t'étais arrêté.`
+                : hasProfile
+                  ? `Maîtrise globale : ${mastery} %. ${
+                      dueCount > 0
+                        ? `${dueCount} révision${dueCount > 1 ? "s" : ""} due${dueCount > 1 ? "s" : ""} aujourd'hui.`
+                        : "Aucune révision due aujourd'hui."
+                    } Ton plan de révision des 9 chapitres et ta prochaine séance t'attendent.`
+                  : "Un formateur local qui pilote toute ta révision : plan des 9 chapitres, séance guidée lecture → questions → bilan, erreurs identifiées et révisions espacées. Commence par un diagnostic ou lance la révision guidée."}
             </p>
           </div>
           <Link
             to="/formateur"
+            hash={guidedResumable ? "seance-guidee" : undefined}
             className={cn(buttonVariants({ size: "lg" }), "shrink-0 no-underline")}
           >
-            {hasProfile ? "Ma prochaine séance" : "Faire le diagnostic"}
+            {guidedResumable
+              ? "Reprendre ma révision guidée"
+              : hasProfile
+                ? "Ma prochaine séance"
+                : "Faire le diagnostic"}
             <ArrowRight className="size-4" />
           </Link>
         </div>

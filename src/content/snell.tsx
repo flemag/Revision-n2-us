@@ -31,8 +31,8 @@ export function SnellChapter() {
       <DataTable
         headers={["Matériau", "OL", "OT"]}
         rows={[
-          ["Eau", "1483", "n'existe pas"],
-          ["Air", "333", "n'existe pas"],
+          ["Eau (20 °C)", "1483", "n'existe pas"],
+          ["Air (20 °C)", "343", "n'existe pas"],
           ["Plexiglas", "2680", "1450"],
           ["Acier", "5920", "3230"],
           ["Aluminium", "6320", "3130"],
@@ -43,7 +43,9 @@ export function SnellChapter() {
         <p className="mb-0">
           Les constructeurs de cales arrondissent (eau 1480, acier OL 5900 ou 5950, OT 3200 ou
           3250). Les exemples ci-dessous utilisent 1480 / 5950 / 3200 — c'est volontaire. Le
-          jour de l'examen, tu prends <em>uniquement</em> les chiffres du sujet.
+          jour de l'examen, tu prends <em>uniquement</em> les chiffres du sujet. Attention : la
+          célérité dans l'air et dans l'eau dépend de la température (air ≈ 343 m/s à 20 °C,
+          ≈ 331 m/s à 0 °C) ; les tables usuelles donnent des valeurs à température ambiante.
         </p>
       </Callout>
 
@@ -87,7 +89,7 @@ export function SnellChapter() {
       <Example tag="2e angle critique · OT à 90°">
         <p className="mt-0">Eau → acier :</p>
         <DataLine>θ_c2 = arcsin(1480 / 3200) = arcsin(0,463)</DataLine>
-        <Result>θ_c2 ≈ 27,5°</Result>
+        <Result>θ_c2 ≈ 27,6°</Result>
         <p className="mt-3 mb-0 text-sm text-ink-muted">
           Au-delà du 2e critique, l'OT volumique ne se réfracte plus. Des ondes de surface et d'autres
           composantes peuvent toutefois être générées selon l'interface et la configuration ;

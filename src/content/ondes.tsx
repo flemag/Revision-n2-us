@@ -140,6 +140,63 @@ export function OndesChapter() {
         <strong>membrane souple + huile</strong>. En immersion, l'eau est à la fois couplant et
         ligne à retard.
       </p>
+
+      <H3 id="traducteurs">
+        Traducteurs et techniques d'examen <Tag kind="ot">nouveau — à valider</Tag>
+      </H3>
+      <p>
+        Le choix du traducteur et de la technique fait partie du travail du niveau 2 : il
+        conditionne ce que le contrôle peut voir, et ce qu'il manquera.
+      </p>
+      <Grid2>
+        <Callout kind="savoir" title="Pulse-écho (réflexion)">
+          <p>
+            Le même traducteur (ou le même élément) émet puis reçoit : on lit le temps de vol des
+            échos, donc la profondeur. C'est la technique de base du contrôle manuel. Un
+            traducteur <strong>SE / TR</strong> (émetteur et récepteur séparés, double élément)
+            réduit la zone morte et convient aux faibles épaisseurs et aux mesures d'épaisseur.
+          </p>
+        </Callout>
+        <Callout kind="astuce" title="Transmission (opposition)">
+          <p>
+            Un émetteur d'un côté, un récepteur en face : on mesure l'énergie transmise. Une
+            chute de transmission signale un obstacle (délamination, défaut étendu), mais sans
+            localisation en profondeur. Utile en complément, rarement seule en contrôle manuel.
+          </p>
+        </Callout>
+      </Grid2>
+      <ul>
+        <li>
+          <strong>Palpeur droit</strong> : OL en incidence normale — épaisseurs, délaminations,
+          défauts parallèles à la surface, pièces forgées et tôles.
+        </li>
+        <li>
+          <strong>Palpeur d'angle</strong> : OT réfractée (45°, 60°, 70° usuels) — soudures,
+          défauts verticaux ou obliques, contrôle depuis une seule face.
+        </li>
+        <li>
+          <strong>Immersion et traducteurs focalisés</strong> : couplage par l'eau, focale
+          acoustique réglée dans la pièce ; sortent du champ proche et améliorent la résolution
+          latérale, au prix d'un montage plus lourd.
+        </li>
+        <li>
+          <strong>Fréquence et amortissement</strong> : fréquence élevée = λ courte, meilleure
+          résolution, mais atténuation et scattering plus forts ; impulsion courte (fort
+          amortissement) = meilleure résolution axiale, sensibilité un peu moindre. Le choix se
+          justifie toujours par le matériau, l'épaisseur et le défaut cherché.
+        </li>
+      </ul>
+      <Callout kind="savoir" title="Techniques spéciales (notions UT2)">
+        <p className="mb-0">
+          Le référentiel UT2 demande de connaître l'existence et le principe de techniques que
+          le contrôle manuel classique ne met pas en œuvre seul : <strong>tandem</strong> (deux
+          palpeurs d'angle pour les défauts verticaux profonds), <strong>TOFD</strong> (mesure du
+          temps de vol des ondes diffractées aux extrémités du défaut, précise en hauteur) et{" "}
+          <strong>multiéléments / phased array</strong> (réseau d'éléments pilotés en phase :
+          balayage électronique et focalisation). Savoir quand elles sont pertinentes fait partie
+          du choix de technique du niveau 2.
+        </p>
+      </Callout>
     </>
   );
 }

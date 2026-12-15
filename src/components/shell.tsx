@@ -1,7 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { GraduationCap, Menu, Moon, Sun, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ALL_NAV, CHAPTERS, TOOLS } from "@/lib/nav";
+import { scrollBehavior } from "@/lib/scroll";
 import { reviewedCount, useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -16,16 +17,43 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useThemeHydrate();
   const [open, setOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const hash = useRouterState({ select: (s) => s.location.hash });
   const reviewed = useAppStore((s) => s.reviewed);
   const theme = useAppStore((s) => s.theme);
   const toggleTheme = useAppStore((s) => s.toggleTheme);
   const progressIds = [...CHAPTERS, ...TOOLS].map((c) => c.slug);
   const done = reviewedCount(progressIds, reviewed);
   const pct = Math.round((done / progressIds.length) * 100);
+  const mainRef = useRef<HTMLElement>(null);
+  const firstPathname = useRef(true);
 
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  /* Sommaire mobile ouvert : empêcher la page derrière de défiler. */
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
+  /* Placement : après une navigation (hors premier chargement et hors
+     lien profond, où la section visée reçoit le focus), placer le focus
+     sur le contenu principal pour que clavier et lecteur d'écran
+     repartent là où l'utilisateur doit travailler. Le défilement lui-même
+     est géré par la restauration de scroll du routeur. */
+  useEffect(() => {
+    if (firstPathname.current) {
+      firstPathname.current = false;
+      return;
+    }
+    if (hash) return;
+    mainRef.current?.focus({ preventScroll: true });
+  }, [pathname, hash]);
 
   return (
     <div className="min-h-svh">
@@ -48,6 +76,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <span className="font-sans text-sm font-bold">Cahier US · Révisions</span>
         <Link
           to="/formateur"
+          onClick={() => {
+            if (pathname === "/formateur") {
+              window.scrollTo({ top: 0, behavior: scrollBehavior() });
+            }
+          }}
           className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-sm)] bg-ol px-3 font-sans text-xs font-semibold text-white no-underline"
         >
           <GraduationCap className="size-4" />
@@ -104,7 +137,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
       </aside>
-      <main id="main-content" className="lg:ml-[288px]">
+      <main id="main-content" ref={mainRef} tabIndex={-1} className="outline-none lg:ml-[288px]">
         <div className="relative mx-auto max-w-[900px] px-4 py-10 md:px-8 md:py-14">
           <div
             aria-hidden
@@ -138,6 +171,11 @@ function NavGroup({
             <li key={item.slug}>
               <Link
                 to={item.href}
+                onClick={() => {
+                  // Cliquer l'entrée déjà active ramène en haut de la page
+                  // au lieu de ne rien faire.
+                  if (active) window.scrollTo({ top: 0, behavior: scrollBehavior() });
+                }}
                 className={cn(
                   "flex items-center gap-2.5 rounded-[var(--radius-sm)] border-l-2 px-3 py-2 font-mono text-[13px] no-underline",
                   active

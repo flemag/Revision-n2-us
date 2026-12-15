@@ -1,4 +1,4 @@
-import { Callout, DataTable, H3 } from "@/components/content";
+import { Callout, DataTable, H3, Tag } from "@/components/content";
 
 export function ForgeChapter() {
   return (
@@ -102,6 +102,22 @@ export function ForgeChapter() {
           l'orientation du fibrage ou la géométrie l'exigent.
         </li>
       </ul>
+
+      <H3 id="moulees">
+        Et les pièces moulées ? <Tag kind="ot">nouveau — à valider</Tag>
+      </H3>
+      <p>
+        Le référentiel UT2 couvre aussi les <strong>pièces moulées</strong> (fonderie), qui ne
+        relèvent pas de l'EN 10228-3 : le contrôle US des pièces moulées en acier relève de la
+        série <strong>EN 12680</strong> (partie 1 : pièces moulées en acier d'usage général).
+        Les défauts typiques diffèrent de la forge : retassures de fonderie, inclusions de
+        sable ou de laitier, porosités de gaz, criques à chaud, reprises de coulée. Le grain
+        est souvent grossier et hétérogène : atténuation et bruit de structure élevés, d'où des
+        fréquences plus basses et une sensibilité à régler sur des zones saines de la pièce
+        elle-même quand c'est possible. Retenir le réflexe : même famille de gestes qu'en forge
+        (palpeurs droits d'abord, couplage soigné), mais référentiel, défauts attendus et
+        critères différents — à tirer du sujet et de la procédure, pas de la mémoire.
+      </p>
     </>
   );
 }

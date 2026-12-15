@@ -3,6 +3,7 @@ import { Result, Tag } from "@/components/content";
 import { Button } from "@/components/ui/button";
 import { getMisconception } from "@/lib/pedagogy/misconceptions";
 import { SKILL_BY_ID, taggingOf } from "@/lib/pedagogy/skills";
+import { afterRender, scrollIntoViewIfNeeded, scrollToElement } from "@/lib/scroll";
 import type { Question } from "@/lib/quiz-data";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,11 @@ export type AnsweredInfo = {
  * Carte question partagée (QCM et séances du formateur) : choix, correction
  * commentée et erreur pédagogique identifiée quand la réponse est fausse.
  * La durée de réponse est mesurée et transmise à onAnswer.
+ *
+ * Placement d'écran : après une réponse, le retour pédagogique est amené
+ * dans le champ de vision (et reçoit le focus) ; à la question suivante,
+ * l'écran revient en haut de la question pour que l'énoncé et les choix
+ * soient visibles d'emblée.
  */
 export function PedagogyQuestion({
   question,
@@ -34,6 +40,10 @@ export function PedagogyQuestion({
 }) {
   const [picked, setPicked] = useState<number | null>(null);
   const startedAt = useRef<number>(Date.now());
+  const firstRender = useRef(true);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const questionRef = useRef<HTMLHeadingElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const q = question;
   const tagging = taggingOf(q.id);
   const misconception =
@@ -42,7 +52,33 @@ export function PedagogyQuestion({
   useEffect(() => {
     setPicked(null);
     startedAt.current = Date.now();
+    if (firstRender.current) {
+      // Premier affichage : c'est la page (ou la séance) qui décide du
+      // placement initial, pas la carte.
+      firstRender.current = false;
+      return;
+    }
+    // Question suivante : revenir en haut de la carte question (tags,
+    // progression, énoncé et choix visibles), focus sur l'énoncé.
+    afterRender(() => {
+      // Dégager aussi l'en-tête de séance / le compteur situés au-dessus
+      // de la carte, pour garder le contexte visible.
+      scrollToElement(cardRef.current, 56);
+      questionRef.current?.focus({ preventScroll: true });
+    });
   }, [q.id]);
+
+  useEffect(() => {
+    if (picked == null) return;
+    // Réponse donnée : amener le retour pédagogique dans le champ de
+    // vision s'il est hors écran, et y déplacer le focus.
+    afterRender(() => {
+      const feedback = feedbackRef.current;
+      if (!feedback) return;
+      scrollIntoViewIfNeeded(feedback);
+      feedback.focus({ preventScroll: true });
+    });
+  }, [picked]);
 
   function choose(n: number) {
     if (picked != null) return;
@@ -56,7 +92,10 @@ export function PedagogyQuestion({
   }
 
   return (
-    <div className="rounded-[var(--radius-lg)] bg-paper-card p-5 shadow-[var(--shadow-border)] md:p-7">
+    <div
+      ref={cardRef}
+      className="scroll-mt-2 rounded-[var(--radius-lg)] bg-paper-card p-5 shadow-[var(--shadow-border)] md:p-7"
+    >
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Tag>{q.chapter}</Tag>
         <Tag kind="ot">
@@ -83,7 +122,13 @@ export function PedagogyQuestion({
           }}
         />
       </div>
-      <h2 className="mt-1 mb-5 font-sans text-xl leading-snug">{q.q}</h2>
+      <h2
+        ref={questionRef}
+        tabIndex={-1}
+        className="mt-1 mb-5 scroll-mt-2 font-sans text-xl leading-snug outline-none"
+      >
+        {q.q}
+      </h2>
       <div className="grid gap-2">
         {q.choices.map((c, n) => {
           const show = picked != null;
@@ -109,7 +154,7 @@ export function PedagogyQuestion({
         })}
       </div>
       {picked != null ? (
-        <div className="mt-5 space-y-3">
+        <div ref={feedbackRef} tabIndex={-1} aria-live="polite" className="mt-5 space-y-3 outline-none">
           {misconception ? (
             <div className="rounded-[var(--radius-md)] border-l-[3px] border-crit bg-crit-soft px-4 py-3 text-sm text-ink-2">
               <p className="mt-0 mb-1 font-sans font-semibold text-crit">

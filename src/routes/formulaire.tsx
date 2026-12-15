@@ -171,8 +171,8 @@ function Formulaire() {
       <DataTable
         headers={["Matériau", "OL", "OT"]}
         rows={[
-          ["Eau", "1483", "—"],
-          ["Air", "333", "—"],
+          ["Eau (20 °C)", "1483", "—"],
+          ["Air (20 °C)", "343", "—"],
           ["Plexiglas", "2680", "1450"],
           ["Acier", "5920", "3230"],
           ["Aluminium", "6320", "3130"],
@@ -184,8 +184,8 @@ function Formulaire() {
         headers={["K", "Seuil"]}
         rows={[
           ["1,22", "1er zéro"],
-          ["0,51", "−6 dB"],
-          ["0,87", "−20 dB"],
+          ["0,51", "−6 dB (pulse-écho)"],
+          ["0,87", "−20 dB (pulse-écho)"],
         ]}
         alignRight={[0]}
       />

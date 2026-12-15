@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChapterHead } from "@/components/content";
 import { PedagogyQuestion, type AnsweredInfo } from "@/components/pedagogy-question";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { findNav } from "@/lib/nav";
 import { useLearnerStore } from "@/lib/pedagogy/learner-store";
 import { SKILL_BY_ID, taggingOf } from "@/lib/pedagogy/skills";
 import { QUESTIONS } from "@/lib/quiz-data";
+import { afterRender, focusAndScroll, scrollToElement } from "@/lib/scroll";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,15 @@ function QuizPage() {
   const q = QUESTIONS[order[i]];
   const total = QUESTIONS.length;
   const score = answers.filter((a) => a.correct).length;
+  const scoreRef = useRef<HTMLDivElement>(null);
+  const questionWrapRef = useRef<HTMLDivElement>(null);
+
+  /* Placement : le bilan remplace la question sur place — amener l'écran
+     sur le score au lieu de laisser l'utilisateur au milieu de page. */
+  useEffect(() => {
+    if (!done) return;
+    afterRender(() => focusAndScroll(scoreRef.current));
+  }, [done]);
 
   function handleAnswer(info: AnsweredInfo & { durationMs: number }) {
     recordLearnerAnswer(info.question, info.choice, info.durationMs);
@@ -48,6 +58,7 @@ function QuizPage() {
     setI(0);
     setAnswers([]);
     setDone(false);
+    afterRender(() => scrollToElement(questionWrapRef.current));
   }
 
   if (done) {
@@ -69,7 +80,13 @@ function QuizPage() {
         <ChapterHead item={item} />
         <div className="rounded-[var(--radius-lg)] bg-paper-card p-8 shadow-[var(--shadow-border)]">
           <div className="text-center">
-            <p className="font-mono text-xs tracking-widest text-ink-muted uppercase">Score</p>
+            <p
+              ref={scoreRef}
+              tabIndex={-1}
+              className="scroll-mt-2 font-mono text-xs tracking-widest text-ink-muted uppercase outline-none"
+            >
+              Score
+            </p>
             <p className="my-2 font-sans text-5xl font-semibold tabular-nums text-ol">{pct} %</p>
             <p className="text-ink-2">
               {score} / {total} · meilleur sur cet appareil : {Math.max(best, pct)} %
@@ -130,14 +147,16 @@ function QuizPage() {
           Score {score} · record {best} %
         </span>
       </div>
-      <PedagogyQuestion
-        question={q}
-        index={i}
-        total={total}
-        nextLabel={i + 1 >= total ? "Voir le score" : "Question suivante"}
-        onAnswer={handleAnswer}
-        onNext={next}
-      />
+      <div ref={questionWrapRef} className="scroll-mt-2">
+        <PedagogyQuestion
+          question={q}
+          index={i}
+          total={total}
+          nextLabel={i + 1 >= total ? "Voir le score" : "Question suivante"}
+          onAnswer={handleAnswer}
+          onNext={next}
+        />
+      </div>
       <div className="mt-3">
         <Button variant="ghost" onClick={() => finish(answers)}>
           Terminer maintenant
