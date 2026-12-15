@@ -19,7 +19,7 @@ export const QUESTIONS: Question[] = [
       "Elles ont toutes la même longueur d'onde",
     ],
     answer: 2,
-    why: "Pour un matériau donné, la vitesse de Rayleigh est inférieure à celle de l'OT, elle-même inférieure à celle de l'OL : λ = C/f est donc la plus courte pour Rayleigh. OL et onde de compression désignent le même mode."
+    why: "Pour un matériau donné, la vitesse de Rayleigh est inférieure à celle de l'OT, elle-même inférieure à celle de l'OL : λ = C/f est donc la plus courte pour Rayleigh. OL et onde de compression désignent le même mode.",
   },
   {
     id: "q2",
@@ -257,7 +257,7 @@ export const QUESTIONS: Question[] = [
       "Des défauts qui apparaissent uniquement pendant la trempe",
     ],
     answer: 1,
-    why: "Les flocons sont des discontinuités internes associées à l'hydrogène et peuvent être détectés après un délai. Ils ne doivent pas être présentés comme des défauts éliminables simplement par reforgeage."
+    why: "Les flocons sont des discontinuités internes associées à l'hydrogène et peuvent être détectés après un délai. Ils ne doivent pas être présentés comme des défauts éliminables simplement par reforgeage.",
   },
   {
     id: "q23",
@@ -270,7 +270,7 @@ export const QUESTIONS: Question[] = [
   {
     id: "q24",
     chapter: "forge",
-    q: "Sur un brut de forge, quelle approche peut améliorer le couplage et limiter l'influence de la rugosité ?" 
+    q: "Sur un brut de forge, quelle approche peut améliorer le couplage et limiter l'influence de la rugosité ?",
     choices: [
       "Un palpeur d'angle 70° sec",
       "Une membrane souple avec un couplant adapté",
@@ -304,7 +304,7 @@ export const QUESTIONS: Question[] = [
       "Toujours 100 % et 1 m/s",
     ],
     answer: 1,
-    why: "Une FIT doit définir les conditions de balayage applicables. Une valeur rencontrée dans un exemple de formation ne doit pas être mémorisée comme une limite universelle."
+    why: "Une FIT doit définir les conditions de balayage applicables. Une valeur rencontrée dans un exemple de formation ne doit pas être mémorisée comme une limite universelle.",
   },
   {
     id: "q27",
@@ -330,6 +330,6 @@ export const QUESTIONS: Question[] = [
       "Des ondes de surface de Rayleigh, avec une autre appellation",
     ],
     answer: 1,
-    why: "Les modes de Lamb sont guidés par une plaque/paroi et peuvent être symétriques ou antisymétriques (par exemple S0/A0). Il n'existe pas de seuil universel de 3 mm : le produit fréquence × épaisseur et le mode considéré comptent."
+    why: "Les modes de Lamb sont guidés par une plaque/paroi et peuvent être symétriques ou antisymétriques (par exemple S0/A0). Il n'existe pas de seuil universel de 3 mm : le produit fréquence × épaisseur et le mode considéré comptent.",
   },
 ];

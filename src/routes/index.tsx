@@ -4,6 +4,8 @@ import { Card, Tag } from "@/components/content";
 import { AScanHero } from "@/components/diagrams";
 import { buttonVariants } from "@/components/ui/button";
 import { CHAPTERS, TOOLS } from "@/lib/nav";
+import { dueSkills, globalMastery } from "@/lib/pedagogy/engine";
+import { useLearnerStore } from "@/lib/pedagogy/learner-store";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +14,10 @@ export const Route = createFileRoute("/")({ component: Home });
 function Home() {
   const reviewed = useAppStore((s) => s.reviewed);
   const quizBest = useAppStore((s) => s.quizBest);
+  const profile = useLearnerStore((s) => s.profile);
+  const hasProfile = profile.history.length > 0;
+  const mastery = hasProfile ? Math.round(globalMastery(profile, Date.now())) : 0;
+  const dueCount = hasProfile ? dueSkills(profile, Date.now()).length : 0;
 
   return (
     <div>
@@ -27,8 +33,8 @@ function Home() {
             <em className="not-italic text-ol">relu, corrigé, calculable.</em>
           </h1>
           <p className="mt-4 max-w-[46ch] text-lg text-ink-2">
-            Mise au propre des notes COFREND Ultrasons Niveau 2 : théorie, pièges d'examen,
-            schémas, exemples chiffrés, atelier de calcul et QCM commenté.
+            Mise au propre des notes COFREND Ultrasons Niveau 2 : théorie, pièges d'examen, schémas,
+            exemples chiffrés, atelier de calcul et QCM commenté.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -38,6 +44,12 @@ function Home() {
             >
               Commencer
               <ArrowRight className="size-4" />
+            </Link>
+            <Link
+              to="/formateur"
+              className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "no-underline")}
+            >
+              Mon formateur
             </Link>
             <Link
               to="/atelier"
@@ -70,6 +82,30 @@ function Home() {
           </div>
         </Card>
       </section>
+
+      <Card className="mb-10 border-l-[3px] border-ol">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="max-w-xl">
+            <h2 className="mt-0 mb-1 font-sans text-base">Mon formateur intelligent</h2>
+            <p className="mt-0 mb-0 text-sm text-ink-muted">
+              {hasProfile
+                ? `Maîtrise globale : ${mastery} %. ${
+                    dueCount > 0
+                      ? `${dueCount} révision${dueCount > 1 ? "s" : ""} due${dueCount > 1 ? "s" : ""} aujourd'hui.`
+                      : "Aucune révision due aujourd'hui."
+                  } Ta prochaine séance ciblée t'attend.`
+                : "Un formateur local qui détecte tes lacunes par compétence, identifie tes erreurs fréquentes et espace tes révisions. Commence par un diagnostic : le QCM fait office de premier bilan."}
+            </p>
+          </div>
+          <Link
+            to="/formateur"
+            className={cn(buttonVariants({ size: "lg" }), "shrink-0 no-underline")}
+          >
+            {hasProfile ? "Ma prochaine séance" : "Faire le diagnostic"}
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      </Card>
 
       <Card className="mb-10">
         <h2 className="mt-0 mb-4 font-sans text-base">Comment réviser ici</h2>
