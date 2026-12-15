@@ -5,6 +5,7 @@ import {
   Placeholder,
   Step,
   Steps,
+  Tag,
 } from "@/components/content";
 
 export function FitChapter() {
@@ -33,7 +34,7 @@ export function FitChapter() {
             <DataTable
               headers={["Référence", "Rôle", "Statut au 09/12/2026"]}
               rows={[
-                ["NF EN ISO 9712", "Certification du personnel", "Édition publiée : 2021"],
+                ["NF EN ISO 9712", "Certification du personnel", "NF EN ISO 9712:2022 (texte ISO 9712:2021)"],
                 ["ISO 2400:2025", "Bloc étalon n° 1 (V1)", "Édition publiée : 2025"],
                 ["ISO 7963:2022", "Bloc étalon n° 2 (V2)", "Édition publiée : 2022"],
                 ["NF EN ISO 22232-1:2020", "Caractérisation — appareils", "Publiée ; révision en cours : ISO/WD 22232-1 (projet de travail)"],
@@ -151,6 +152,80 @@ export function FitChapter() {
           </Step>
         </Steps>
       </div>
+
+      <H3 id="soudures">
+        Contrôle des soudures — défauts et stratégie <Tag kind="ot">nouveau — à valider</Tag>
+      </H3>
+      <p>
+        Le contrôle de soudures est l'application centrale du UT2 : c'est là que le choix des
+        angles, des faces de balayage et des niveaux d'essai se joue. Le cadre usuel est{" "}
+        <strong>EN ISO 17640</strong> (techniques, niveaux d'essai A à D et évaluation), avec
+        les niveaux d'acceptation d'<strong>EN ISO 11666</strong> et la caractérisation des
+        discontinuités selon <strong>EN ISO 23279</strong> ; les règles générales des CND de
+        soudures relèvent d'EN ISO 17635. Le niveau d'essai (A, B, C ou D) fixe la couverture
+        et la probabilité de détection attendues : il se choisit selon le code et la qualité
+        visée, pas selon l'habitude.
+      </p>
+      <DataTable
+        headers={["Défaut de soudage", "Ce que l'US voit", "Réflexe de contrôle"]}
+        rows={[
+          [
+            "Fissure (à chaud, à froid, de cratère)",
+            "Réflecteur plan, écho franc surtout quand le faisceau est perpendiculaire au plan de fissure ; souvent au pied ou en racine",
+            "Angles croisés (45°/60°/70°), balayage des deux faces si accessibles, confirmation par l'autre côté",
+          ],
+          [
+            "Manque de fusion (bord, entre passes)",
+            "Réflecteur plan orienté comme le chanfrein ; écho qui « suit » la géométrie du joint",
+            "Angle adapté à l'angle du chanfrein, balayage en zigzag + orientation, croiser avec un second angle",
+          ],
+          [
+            "Manque de pénétration",
+            "Indication en racine, écho proche du parcours du ½ skip, souvent symétrique",
+            "Vérifier en racine depuis les deux côtés ; distinguer de l'écho de géométrie de la racine",
+          ],
+          [
+            "Inclusions (laitier, oxyde)",
+            "Échos moins nets, plus diffus, amplitude modérée, souvent allongés dans le cordon",
+            "Dimensionner en longueur (−6 dB / −20 dB selon le code), caractériser avant de conclure",
+          ],
+          [
+            "Porosités / soufflures",
+            "Petits échos multiples, diffus, sans orientation nette",
+            "Amplitude faible : ne pas surdimensionner ; comparer aux critères d'acceptation du code",
+          ],
+          [
+            "Caniveau, excès de pénétration, défauts de forme",
+            "Échos de géométrie en surface ou en racine, parfois confondus avec des défauts internes",
+            "Contrôle visuel d'abord ; cartographier la géométrie avant d'interpréter les échos",
+          ],
+        ]}
+      />
+      <ul>
+        <li>
+          <strong>Stratégie de balayage</strong> : couvrir le volume de la soudure et sa zone
+          affectée thermiquement avec les skips nécessaires (½ skip et skip complet selon
+          l'épaisseur), depuis chaque face accessible ; un défaut plan n'est vu que si le
+          faisceau le frappe assez perpendiculairement — d'où plusieurs angles.
+        </li>
+        <li>
+          <strong>Échos de géométrie</strong> : racine, contre-soudure, désalignement et bords
+          du cordon produisent des échos prévisibles. Les convertir en (s, d) avec l'épaisseur
+          (chapitre Géométrie) avant de conclure à un défaut.
+        </li>
+        <li>
+          <strong>Caractérisation</strong> : avant la sanction, on distingue défaut plan
+          (fissure, manque de fusion — généralement les plus pénalisés par les critères) et
+          défaut volumique (inclusion, porosité) par le comportement de l'écho au balayage ;
+          c'est l'objet d'EN ISO 23279.
+        </li>
+        <li>
+          <strong>Réglages vérifiés</strong> : distance et sensibilité réglées avant le contrôle
+          et revérifiées périodiquement pendant le contrôle (EN ISO 17640 prévoit des
+          vérifications au moins toutes les 4 h et en fin de contrôle, avec actions correctives
+          selon l'écart constaté) ; température de la pièce compatible avec le réglage.
+        </li>
+      </ul>
 
       <H3 id="memo">Mémo de rédaction</H3>
       <Callout kind="savoir">
