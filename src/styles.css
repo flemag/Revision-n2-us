@@ -86,6 +86,14 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Ancres et défilements ciblés : dégager l'en-tête fixe mobile (56 px)
+       pour que le titre visé ne soit jamais caché dessous. */
+    scroll-padding-top: 72px;
+  }
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: 24px;
+    }
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
