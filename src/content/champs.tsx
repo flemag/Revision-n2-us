@@ -9,6 +9,7 @@ import {
   Grid2,
   H3,
   Result,
+  Tag,
 } from "@/components/content";
 import { BeamZones } from "@/components/diagrams";
 
@@ -87,8 +88,9 @@ export function ChampsChapter() {
       </Formula>
       <p className="text-sm text-ink-muted">
         Cette relation est une approximation de formation, pas une définition normative d'une « zone focale ».
-        Pour un traducteur réellement focalisé, la focale et la zone focale doivent être décrites avec
-        les caractéristiques du traducteur et la méthode de contrôle.
+        Elle correspond à la zone où la réponse pulse-écho (aller-retour) sur l'axe reste au-dessus
+        de −6 dB du maximum. Pour un traducteur réellement focalisé, la focale et la zone focale
+        doivent être décrites avec les caractéristiques du traducteur et la méthode de contrôle.
       </p>
 
       <H3 id="loin">Champ lointain — zone de Fraunhofer</H3>
@@ -118,6 +120,12 @@ export function ChampsChapter() {
           <li>
             Une grosse divergence peut déclencher une conversion de mode sur une face latérale.
           </li>
+          <li>
+            Les K 0,51 et 0,87 sont les valeurs <strong>pulse-écho</strong> (aller-retour, le
+            cas du contrôle usuel) ; 1,22 est le premier zéro du piston circulaire. En émission
+            seule (aller simple), le bord à −20 dB correspond à K ≈ 1,08 : ne pas mélanger les
+            deux conventions.
+          </li>
         </ul>
       </Callout>
 
@@ -137,6 +145,33 @@ export function ChampsChapter() {
       <p>
         Pour le calculateur N₀ / Θ : <Link to="/atelier">atelier</Link>.
       </p>
+
+      <H3 id="resolution">
+        Pouvoir de résolution <Tag kind="ot">nouveau — à valider</Tag>
+      </H3>
+      <p>
+        La <strong>résolution axiale</strong> (en profondeur) est la plus petite distance entre
+        deux réflecteurs alignés sur le faisceau qui donne encore deux échos séparés : elle
+        dépend de la durée d'impulsion — impulsion courte (fréquence élevée, fort amortissement)
+        = échos fins = meilleure résolution. C'est elle qui décide si un défaut proche de la
+        face opposée se distingue de l'écho de fond.
+      </p>
+      <p>
+        La <strong>résolution latérale</strong> (en travers du faisceau) est la plus petite
+        distance entre deux réflecteurs côte à côte distinguables : elle dépend de la largeur du
+        faisceau à la profondeur visée, donc de la divergence et de la focalisation. Un faisceau
+        focalisé ou une fréquence plus haute la resserrent, au prix d'une zone utile plus
+        étroite ou d'une atténuation plus forte.
+      </p>
+      <Callout kind="savoir" title="Zone morte, résolution, sensibilité : ne pas confondre">
+        <p className="mb-0">
+          La zone morte dit <em>où</em> on ne voit rien (près de la surface) ; la résolution dit{" "}
+          <em>à quel point</em> on sépare deux échos voisins ; la sensibilité dit{" "}
+          <em>quel plus petit réflecteur</em> on détecte. Les trois se vérifient sur bloc
+          (encoches de résolution de la V1, réflecteurs de référence) et se règlent par des
+          choix différents.
+        </p>
+      </Callout>
     </>
   );
 }

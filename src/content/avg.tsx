@@ -8,6 +8,7 @@ import {
   Grid2,
   H3,
   Result,
+  Tag,
 } from "@/components/content";
 import { AvgSketch } from "@/components/diagrams";
 
@@ -132,6 +133,53 @@ export function AvgChapter() {
       <p>
         Calculateur dB : <Link to="/atelier">atelier</Link>.
       </p>
+
+      <H3 id="seuils">
+        Réglage en sensibilité : référence, seuils et transfert{" "}
+        <Tag kind="ot">nouveau — à valider</Tag>
+      </H3>
+      <p>
+        Régler en sensibilité, c'est décider à partir de quelle amplitude un écho compte. Le
+        réglage en distance dit <em>où</em> est l'écho ; le réglage en sensibilité dit{" "}
+        <em>combien il vaut</em>. La démarche (cadre EN ISO 16811) tient en quatre temps :
+      </p>
+      <ul>
+        <li>
+          <strong>Niveau de référence</strong> : on amène l'écho d'un réflecteur de référence
+          (trou génératrice, TFP, écho de fond selon la technique) à une hauteur d'écran
+          choisie, et on note le gain. C'est le zéro de toutes les comparaisons.
+        </li>
+        <li>
+          <strong>Gain de balayage</strong> : on contrôle souvent au-dessus du niveau de
+          référence (par exemple +6 dB selon la procédure) pour ne pas manquer les indications
+          limites, puis on revient au niveau d'évaluation pour mesurer.
+        </li>
+        <li>
+          <strong>Niveaux d'enregistrement et d'évaluation</strong> : en dessous du niveau
+          d'enregistrement, on ne note rien ; au-dessus du niveau d'évaluation, on dimensionne
+          et on compare aux critères d'acceptation du code ou du sujet. Ces niveaux sont fixés
+          par la norme produit / la procédure, jamais improvisés sur le poste.
+        </li>
+        <li>
+          <strong>Correction de transfert</strong> : le bloc d'étalonnage n'est pas la pièce.
+          On mesure l'écart de gain nécessaire pour obtenir le même écho sur la pièce et sur le
+          bloc (couplage, état de surface, atténuation) et on l'ajoute au réglage. Règle
+          usuelle des référentiels de contrôle de soudures (EN ISO 17640) : écart ≤ 2 dB, pas
+          de correction ; entre 2 et 12 dB, on compense ; au-delà de 12 dB, on cherche la cause
+          (surface, couplant, contact) avant de simplement monter le gain.
+        </li>
+      </ul>
+      <Example>
+        <p className="mt-0">
+          Référence réglée à 46 dB sur le bloc. Sur la pièce, le même écho demande 52 dB :
+        </p>
+        <DataLine>correction de transfert = 52 − 46 = +6 dB</DataLine>
+        <Result>Gain de travail = 46 + 6 = 52 dB (avant gain de balayage éventuel)</Result>
+        <p className="mt-3 mb-0 text-sm text-ink-muted">
+          Sans cette correction, toutes les amplitudes lues sur la pièce seraient sous-estimées
+          de 6 dB — un défaut au seuil passerait pour acceptable.
+        </p>
+      </Example>
     </>
   );
 }

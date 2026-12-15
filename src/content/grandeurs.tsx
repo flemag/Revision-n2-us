@@ -8,6 +8,7 @@ import {
   Grid2,
   H3,
   Result,
+  Tag,
 } from "@/components/content";
 import { ImpedanceCases } from "@/components/diagrams";
 import { Link } from "@tanstack/react-router";
@@ -50,12 +51,18 @@ export function GrandeursChapter() {
         &nbsp;&nbsp;⇔&nbsp;&nbsp; f = <Frac num="C" den="2 e" />
       </Formula>
       <Example>
-        <p className="mt-0">Traducteur 1 MHz, célérité du cristal = 5720 m/s :</p>
+        <p className="mt-0">
+          Élément de quartz 1 MHz, célérité dans le quartz ≈ 5720 m/s (valeur classique des
+          exemples de formation) :
+        </p>
         <DataLine>λ = 5720 ÷ 10⁶ = 5,72 mm → e = 5,72 / 2</DataLine>
         <Result>e = 2,86 mm</Result>
         <p className="mt-3 mb-0 text-sm text-ink-muted">
-          Conséquence directe : plus f est élevée, plus le piézo est mince, plus on résout de
-          petits défauts, plus l'atténuation grimpe.
+          Les traducteurs modernes utilisent surtout des céramiques PZT (célérité ≈ 4000 à
+          4350 m/s selon le grade) et des composites : à fréquence égale, l'élément est donc
+          plus mince qu'en quartz. Le principe ne change pas : e = λ/2 dans le matériau de
+          l'élément. Conséquence directe : plus f est élevée, plus le piézo est mince, plus on
+          résout de petits défauts, plus l'atténuation grimpe.
         </p>
       </Example>
 
@@ -171,6 +178,50 @@ export function GrandeursChapter() {
           .
         </p>
       </Callout>
+
+      <H3 id="attenuation">
+        Atténuation et mesure d'épaisseur <Tag kind="ot">nouveau — à valider</Tag>
+      </H3>
+      <p>
+        En traversant la pièce, l'onde perd de l'amplitude pour deux raisons : l'
+        <strong>absorption</strong> (énergie convertie en chaleur, croissante avec la fréquence)
+        et la <strong>diffusion</strong> (scattering sur les grains, les inclusions et les
+        interfaces, forte quand la taille des grains approche λ). On résume la perte par un{" "}
+        <strong>coefficient d'atténuation</strong> en dB par unité de parcours : c'est lui qui
+        explique qu'un même défaut « parle » moins fort au fond d'une pièce épaisse ou à gros
+        grains, et pourquoi baisser la fréquence récupère du signal sur l'inox austénitique ou
+        la fonte.
+      </p>
+      <p>
+        En pratique, l'atténuation se compense de deux façons : par la courbe DAC / le TCG (la
+        référence suit la distance, voir le chapitre AVG) et par la{" "}
+        <strong>correction de transfert</strong> quand la pièce atténue différemment du bloc
+        d'étalonnage. Sans cette compensation, comparer une amplitude lue au fond d'une pièce à
+        une référence prise près de la surface fausse l'évaluation.
+      </p>
+      <Formula
+        title="Mesure d'épaisseur par temps de vol"
+        legend={[
+          { k: "e", v: "épaisseur mesurée" },
+          { k: "C", v: "célérité OL dans le matériau" },
+          { k: "Δt", v: "temps aller-retour entre l'impulsion et l'écho de fond" },
+        ]}
+      >
+        e = <Frac num="C · Δt" den="2" />
+      </Formula>
+      <Example>
+        <p className="mt-0">
+          Écho de fond à Δt = 6,76 µs dans un acier à 5920 m/s :
+        </p>
+        <DataLine>e = 5920 × 6,76×10⁻⁶ / 2 = 0,0200 m</DataLine>
+        <Result>e ≈ 20,0 mm</Result>
+        <p className="mt-3 mb-0 text-sm text-ink-muted">
+          Le facteur 2 vient de l'aller-retour. La précision dépend de la célérité réelle du
+          matériau (à étalonner sur une épaisseur connue du même matériau), de la température et
+          du zéro de l'appareil ; les échos multiples (2e, 3e écho de fond) servent à vérifier
+          la linéarité de la base de temps.
+        </p>
+      </Example>
     </>
   );
 }
