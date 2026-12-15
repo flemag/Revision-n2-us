@@ -80,7 +80,7 @@ export const CHAPTER_EXPLANATIONS: ChapterExplanation[] = [
       intermediate:
         "La loi s'écrit sin θ1/V1 = sin θ2/V2 et s'applique séparément à l'OL et à l'OT : une même incidence produit deux angles réfractés distincts, l'OL toujours plus ouvert. Si sin θ1 × V2/V1 dépasse 1, l'onde correspondante ne se réfracte plus : elle rase l'interface. L'OL atteint 90° au premier angle critique ; entre les deux angles critiques, seule l'OT volumique est réfractée, ce qui est le régime de travail des palpeurs d'angle.",
       advanced:
-        "Eau → acier avec les célérités du cahier (1480 / 5950 / 3200 m/s) : θc1 = arcsin(1480/5950) ≈ 14,4° et θc2 = arcsin(1480/3200) ≈ 27,5°. Pour plexiglas → acier, le tableau du cahier donne environ 26,8° et 56,1°. L'angle du coin se calcule à l'envers : pour un palpeur 45°, θ_plexi = arcsin(sin 45° × 2680/3230) ≈ 36°. Au-delà du second critique, l'OT volumique ne se réfracte plus ; des composantes de surface peuvent exister selon la configuration, sans règle catégorique.",
+        "Eau → acier avec les célérités du cahier (1480 / 5950 / 3200 m/s) : θc1 = arcsin(1480/5950) ≈ 14,4° et θc2 = arcsin(1480/3200) ≈ 27,6°. Pour plexiglas → acier, le tableau du cahier donne environ 26,8° et 56,1°. L'angle du coin se calcule à l'envers : pour un palpeur 45°, θ_plexi = arcsin(sin 45° × 2680/3230) ≈ 36°. Au-delà du second critique, l'OT volumique ne se réfracte plus ; des composantes de surface peuvent exister selon la configuration, sans règle catégorique.",
     },
     objectives: [
       "Appliquer sin θ1/V1 = sin θ2/V2 à l'OL et à l'OT",
