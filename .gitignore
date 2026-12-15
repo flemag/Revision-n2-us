@@ -3,3 +3,6 @@ node_modules/
 .github_repo
 .env
 .env.*
+
+# Build Vercel genere localement : ne jamais committer (Vercel doit reconstruire depuis les sources)
+.vercel/
