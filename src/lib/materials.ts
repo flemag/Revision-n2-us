@@ -10,7 +10,7 @@ export type Material = {
 /** Vitesses de référence (m/s). Le jour de l'examen, toujours utiliser l'énoncé. */
 export const MATERIALS: Material[] = [
   { id: "eau", name: "Eau", vL: 1483, vT: null, z: 1.48, note: "Pas d'OT (liquide)" },
-  { id: "air", name: "Air", vL: 333, vT: null, z: 0.0004, note: "Pas d'OT (gaz)" },
+  { id: "air", name: "Air (20 °C)", vL: 343, vT: null, z: 0.0004, note: "Pas d'OT (gaz) ; célérité dépendante de la température" },
   { id: "plexi", name: "Plexiglas", vL: 2680, vT: 1450, z: 3.2 },
   { id: "acier", name: "Acier", vL: 5920, vT: 3230, z: 45 },
   { id: "alu", name: "Aluminium", vL: 6320, vT: 3130, z: 17 },

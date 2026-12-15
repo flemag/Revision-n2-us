@@ -1,8 +1,23 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Card, H3, Tag } from "@/components/content";
 import { PedagogyQuestion, type AnsweredInfo } from "@/components/pedagogy-question";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  advanceGuided,
+  buildCoursePlan,
+  buildGuidedSession,
+  CHAPTER_STATUS_LABELS,
+  currentGuidedStep,
+  globalProgress,
+  guidedProgress,
+  guidedRecap,
+  isGuidedResumable,
+  recordGuidedAnswer,
+  sectionTitle,
+  type ChapterPlan,
+  type GuidedStep,
+} from "@/lib/pedagogy/course-plan";
 import {
   chapterMastery,
   coverage,
@@ -26,6 +41,7 @@ import {
 import { useLearnerStore } from "@/lib/pedagogy/learner-store";
 import { MISCONCEPTIONS } from "@/lib/pedagogy/misconceptions";
 import { SKILLS, SKILL_BY_ID, skillsOfChapter, taggingOf } from "@/lib/pedagogy/skills";
+import { afterRender, focusAndScroll, scrollToElement } from "@/lib/scroll";
 import { CHAPTERS } from "@/lib/nav";
 import { QUESTIONS, type Question } from "@/lib/quiz-data";
 import { cn } from "@/lib/utils";
@@ -52,21 +68,43 @@ function masteryTone(mastery: number): string {
   return "bg-crit";
 }
 
+function statusTone(status: ChapterPlan["status"]): "ol" | "ot" | "neutral" {
+  if (status === "mastered") return "ol";
+  if (status === "in-progress") return "ot";
+  return "neutral";
+}
+
 function FormateurPage() {
   const profile = useLearnerStore((s) => s.profile);
+  const course = useLearnerStore((s) => s.course);
   const recordAnswer = useLearnerStore((s) => s.recordAnswer);
+  const markSectionRead = useLearnerStore((s) => s.markSectionRead);
+  const setGuided = useLearnerStore((s) => s.setGuided);
   const resetProfile = useLearnerStore((s) => s.resetProfile);
   const exportProfile = useLearnerStore((s) => s.exportProfile);
   const importProfile = useLearnerStore((s) => s.importProfile);
   const [now] = useState(() => Date.now());
   const [session, setSession] = useState<SessionState | null>(null);
+  const [sessionNonce, setSessionNonce] = useState(0);
   const [levelOverride, setLevelOverride] = useState<ExplanationLevel | null>(null);
+  const [guidedLevel, setGuidedLevel] = useState<ExplanationLevel | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [importMessage, setImportMessage] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const dashboardRef = useRef<HTMLElement>(null);
+  const guidedRef = useRef<HTMLElement>(null);
+  const guidedHeadingRef = useRef<HTMLHeadingElement>(null);
+  const sessionRef = useRef<HTMLElement>(null);
+  const sessionHeadingRef = useRef<HTMLHeadingElement>(null);
+  const planRef = useRef<HTMLElement>(null);
 
   const hasProfile = profile.history.length > 0;
   const plan = useMemo(() => recommendNextSession(profile, now, 5), [profile, now]);
+  const coursePlan = useMemo(
+    () => buildCoursePlan(profile, now, course),
+    [profile, now, course],
+  );
+  const progress = useMemo(() => globalProgress(profile, now, course), [profile, now, course]);
   const explanation = explanationForChapter(plan.chapter);
   const level = levelOverride ?? plan.level;
   const due = dueSkills(profile, now);
@@ -80,9 +118,34 @@ function FormateurPage() {
   );
   const errorsCount = errorQuestionIds(profile).length;
 
+  const guided = course.guided;
+  const guidedActive = isGuidedResumable(guided);
+  const guidedStep = guidedActive ? currentGuidedStep(guided) : undefined;
+  const guidedProg = guided ? guidedProgress(guided) : null;
+
+  /* Placement : à l'ouverture d'une séance classique, amener l'écran sur
+     la séance (elle s'affiche au-dessus du tableau de bord, hors champ
+     quand on clique « Commencer » plus bas). */
+  useEffect(() => {
+    if (!session) return;
+    afterRender(() => focusAndScroll(sessionHeadingRef.current ?? sessionRef.current));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionNonce]);
+
+  /* Placement : à chaque étape de la séance guidée, revenir en haut de
+     l'étape (lecture, question ou bilan). */
+  const guidedStepIndex = guided?.stepIndex;
+  useEffect(() => {
+    if (!guidedActive) return;
+    setGuidedLevel(null);
+    afterRender(() => focusAndScroll(guidedHeadingRef.current ?? guidedRef.current));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guidedStepIndex]);
+
   function startSession(title: string, questions: Question[]) {
     if (questions.length === 0) return;
     setSession({ title, questions, index: 0, answers: [], finished: false });
+    setSessionNonce((n) => n + 1);
     setLevelOverride(null);
   }
 
@@ -97,6 +160,18 @@ function FormateurPage() {
     startSession(title, pickAdaptiveQuestions(profile, Date.now(), { mode, count }));
   }
 
+  function startChapterAction(chapterPlan: ChapterPlan) {
+    const questions = chapterPlan.nextAction.questionIds
+      .map((id) => QUESTIONS.find((q) => q.id === id))
+      .filter((q): q is Question => q != null);
+    startSession(`${chapterPlan.title} — ${chapterPlan.nextAction.label}`, questions);
+  }
+
+  function closeSession() {
+    setSession(null);
+    afterRender(() => scrollToElement(dashboardRef.current));
+  }
+
   function handleAnswer(info: AnsweredInfo & { durationMs: number }) {
     recordAnswer(info.question, info.choice, info.durationMs);
     setSession((s) => (s ? { ...s, answers: [...s.answers, info] } : s));
@@ -108,6 +183,39 @@ function FormateurPage() {
       if (s.index + 1 >= s.questions.length) return { ...s, finished: true };
       return { ...s, index: s.index + 1 };
     });
+  }
+
+  function launchGuided() {
+    setGuided(buildGuidedSession(profile, Date.now(), course));
+    afterRender(() => focusAndScroll(guidedHeadingRef.current ?? guidedRef.current));
+  }
+
+  function resumeGuided() {
+    afterRender(() => focusAndScroll(guidedHeadingRef.current ?? guidedRef.current));
+  }
+
+  function guidedReadDone(step: GuidedStep) {
+    if (!guided) return;
+    markSectionRead(step.chapter, step.sectionId);
+    setGuided(advanceGuided(guided, Date.now()));
+  }
+
+  function guidedAnswer(info: AnsweredInfo & { durationMs: number }) {
+    if (!guided) return;
+    recordAnswer(info.question, info.choice, info.durationMs);
+    setGuided(
+      recordGuidedAnswer(guided, info.question.id, info.choice, info.correct, Date.now()),
+    );
+  }
+
+  function guidedNext() {
+    if (!guided) return;
+    setGuided(advanceGuided(guided, Date.now()));
+  }
+
+  function guidedFinishToPlan() {
+    setGuided(null);
+    afterRender(() => scrollToElement(planRef.current));
   }
 
   function downloadExport() {
@@ -127,6 +235,12 @@ function FormateurPage() {
     );
   }
 
+  const guidedQuestionSteps = guided?.steps.filter((s) => s.kind === "question") ?? [];
+  const guidedQuestionIndex =
+    guidedStep?.kind === "question"
+      ? guidedQuestionSteps.findIndex((s) => s.id === guidedStep.id)
+      : -1;
+
   return (
     <article>
       <div className="mb-8">
@@ -137,18 +251,170 @@ function FormateurPage() {
           Mon formateur
         </h1>
         <p className="mt-2 max-w-2xl text-[1.05rem] text-ink-muted">
-          Ton formateur suit tes compétences, identifie tes erreurs fréquentes et adapte
-          explications, exercices et révisions. Aucune IA externe : tout est calculé sur cet
-          appareil, à partir des contenus du cahier.
+          Ton formateur pilote toute ta révision : il suit tes compétences chapitre par chapitre,
+          identifie tes erreurs fréquentes, espace tes révisions et te dit quoi travailler
+          ensuite. Aucune IA externe : tout est calculé sur cet appareil, à partir des contenus
+          du cahier.
         </p>
       </div>
 
-      {!hasProfile && !session ? (
+      {/* Tableau de bord global : avancement du cours entier */}
+      <section ref={dashboardRef} id="tableau-de-bord" className="mb-8 scroll-mt-2">
+        <Card>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="mt-0 mb-0 font-sans text-lg">Avancement du cours</h2>
+            <span className="font-mono text-sm tabular-nums text-ink-muted">
+              {progress.coursePercent} % du cours maîtrisé
+            </span>
+          </div>
+          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-line">
+            <div
+              className="h-full bg-ol transition-[width] duration-300"
+              style={{ width: `${progress.coursePercent}%` }}
+            />
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <MiniStat
+              label="Chapitres couverts"
+              value={`${progress.chaptersCovered} / 9`}
+              detail={`${progress.chaptersMastered} maîtrisé${progress.chaptersMastered > 1 ? "s" : ""}`}
+            />
+            <MiniStat
+              label="Compétences maîtrisées"
+              value={String(progress.skillsMastered)}
+              detail={`sur ${SKILLS.length} compétences`}
+            />
+            <MiniStat
+              label="Compétences fragiles"
+              value={String(progress.skillsFragile)}
+              detail={`${progress.skillsUnknown} à découvrir`}
+            />
+            <MiniStat
+              label="Révisions dues"
+              value={String(progress.dueToday)}
+              detail={progress.dueToday > 0 ? "à faire aujourd'hui" : "rien de dû aujourd'hui"}
+            />
+          </div>
+          <div className="mt-5 flex flex-wrap gap-2">
+            {guidedActive && guidedProg ? (
+              <Button onClick={resumeGuided}>
+                Reprendre ma révision guidée (étape {guidedProg.done + 1}/{guidedProg.total})
+              </Button>
+            ) : (
+              <Button onClick={launchGuided}>Lancer ma révision complète guidée</Button>
+            )}
+            <Button variant="ghost" onClick={() => scrollToElement(planRef.current)}>
+              Voir le plan des 9 chapitres
+            </Button>
+          </div>
+          <p className="mt-3 mb-0 text-sm text-ink-muted">
+            La révision guidée enchaîne, pour les chapitres prioritaires : lecture ciblée de la
+            section à retravailler, questions liées avec correction pédagogique, puis bilan. Tu
+            peux la quitter et la reprendre plus tard : elle redémarre exactement où tu t'étais
+            arrêté.
+          </p>
+        </Card>
+      </section>
+
+      {/* Séance guidée de révision complète */}
+      {guided ? (
+        <section ref={guidedRef} id="seance-guidee" className="mb-10 scroll-mt-2">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2
+              ref={guidedHeadingRef}
+              tabIndex={-1}
+              className="mt-0 mb-0 scroll-mt-2 font-sans text-xl outline-none"
+            >
+              Révision complète guidée
+            </h2>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setGuided(null);
+                afterRender(() => scrollToElement(dashboardRef.current));
+              }}
+            >
+              Abandonner la séance guidée
+            </Button>
+          </div>
+          {guidedProg ? (
+            <div className="mb-4">
+              <div className="mb-1 flex items-baseline justify-between font-mono text-xs text-ink-muted">
+                <span>
+                  Étape {Math.min(guidedProg.done + 1, guidedProg.total)} / {guidedProg.total}
+                </span>
+                <span className="tabular-nums">{guidedProg.percent} %</span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-line">
+                <div
+                  className="h-full bg-ol transition-[width] duration-300"
+                  style={{ width: `${guidedProg.percent}%` }}
+                />
+              </div>
+            </div>
+          ) : null}
+
+          {guided.finished ? (
+            <Card>
+              <h3 className="mt-0 mb-2 font-sans text-base">Révision guidée terminée</h3>
+              <GuidedRecapList guided={guided} />
+              <p className="mt-3 text-sm text-ink-muted">
+                Ton plan a été recalculé avec ces réponses : les échéances de répétition espacée
+                et les priorités de chapitres sont à jour.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button onClick={guidedFinishToPlan}>Voir mon plan mis à jour</Button>
+                <Button variant="ghost" onClick={launchGuided}>
+                  Nouvelle révision guidée
+                </Button>
+              </div>
+            </Card>
+          ) : guidedStep?.kind === "read" ? (
+            <GuidedReadStep
+              step={guidedStep}
+              levelOverride={guidedLevel}
+              onLevelChange={setGuidedLevel}
+              onDone={() => guidedReadDone(guidedStep)}
+            />
+          ) : guidedStep?.kind === "question" ? (
+            <PedagogyQuestion
+              key={guidedStep.id}
+              question={QUESTIONS.find((q) => q.id === guidedStep.questionId)!}
+              index={Math.max(guidedQuestionIndex, 0)}
+              total={guidedQuestionSteps.length}
+              nextLabel={
+                guidedQuestionIndex + 1 >= guidedQuestionSteps.length &&
+                guided.stepIndex + 1 >= guided.steps.length - 1
+                  ? "Voir le bilan"
+                  : "Continuer"
+              }
+              onAnswer={guidedAnswer}
+              onNext={guidedNext}
+            />
+          ) : guidedStep?.kind === "recap" ? (
+            <Card>
+              <h3 className="mt-0 mb-2 font-sans text-base">Bilan de la révision guidée</h3>
+              <GuidedRecapList guided={guided} />
+              <p className="mt-3 text-sm text-ink-muted">
+                Les notions ratées reviendront vite (répétition espacée), les réussites tiendront
+                plus longtemps. Ton plan ci-dessous tient déjà compte de ces réponses.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button onClick={guidedNext}>Terminer la séance guidée</Button>
+              </div>
+            </Card>
+          ) : null}
+        </section>
+      ) : null}
+
+      {!hasProfile && !session && !guidedActive ? (
         <Card className="mb-8">
           <h2 className="mt-0 mb-2 font-sans text-lg">Commencer par un diagnostic</h2>
           <p className="mt-0 text-sm text-ink-2">
             Le formateur ne te connaît pas encore. Fais le QCM complet ou une séance de diagnostic :
-            chaque réponse alimentera ton profil de compétences et tes révisions espacées.
+            chaque réponse alimentera ton profil de compétences, ton plan de révision et tes
+            révisions espacées. Tu peux aussi lancer directement la révision guidée ci-dessus :
+            elle commence par le premier chapitre.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button onClick={() => startMode("adaptive", "Séance de diagnostic", 8)}>
@@ -162,17 +428,23 @@ function FormateurPage() {
       ) : null}
 
       {session ? (
-        <section className="mb-10">
+        <section ref={sessionRef} id="seance" className="mb-10 scroll-mt-2">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="mt-0 mb-0 font-sans text-xl">{session.title}</h2>
-            <Button variant="ghost" onClick={() => setSession(null)}>
+            <h2
+              ref={sessionHeadingRef}
+              tabIndex={-1}
+              className="mt-0 mb-0 scroll-mt-2 font-sans text-xl outline-none"
+            >
+              {session.title}
+            </h2>
+            <Button variant="ghost" onClick={closeSession}>
               Quitter la séance
             </Button>
           </div>
           {session.finished ? (
             <SessionSummary
               answers={session.answers}
-              onClose={() => setSession(null)}
+              onClose={closeSession}
               onRestart={() => startSession(session.title, session.questions)}
             />
           ) : (
@@ -191,6 +463,28 @@ function FormateurPage() {
           )}
         </section>
       ) : null}
+
+      {/* Plan de révision complet des 9 chapitres */}
+      <section ref={planRef} id="plan" className="mb-10 scroll-mt-2">
+        <H3>Plan de révision — les 9 chapitres</H3>
+        <p className="-mt-1 mb-4 text-sm text-ink-muted">
+          Ordre de travail conseillé par ton formateur : révisions dues et lacunes d'abord,
+          chapitres non vus ensuite dans l'ordre du cours, chapitres maîtrisés en entretien. Chaque
+          action te mène directement au bon endroit.
+        </p>
+        <div className="space-y-4">
+          {coursePlan.map((chapterPlan) => (
+            <ChapterPlanCard
+              key={chapterPlan.slug}
+              chapterPlan={chapterPlan}
+              profile={profile}
+              now={now}
+              due={due}
+              onStartAction={() => startChapterAction(chapterPlan)}
+            />
+          ))}
+        </div>
+      </section>
 
       {hasProfile ? (
         <>
@@ -258,6 +552,9 @@ function FormateurPage() {
               <Link
                 to="/chapitre/$slug"
                 params={{ slug: plan.chapter }}
+                hash={
+                  coursePlan.find((p) => p.slug === plan.chapter)?.nextAction.sectionId
+                }
                 className={cn(buttonVariants({ variant: "ghost" }), "no-underline")}
               >
                 Relire le chapitre
@@ -330,58 +627,6 @@ function FormateurPage() {
             </Card>
           ) : null}
 
-          <H3>Maîtrise par chapitre</H3>
-          <div className="space-y-4">
-            {CHAPTERS.map((c) => {
-              const cm = chapterMastery(profile, c.slug, now);
-              return (
-                <Card key={c.slug}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <Link
-                      to="/chapitre/$slug"
-                      params={{ slug: c.slug }}
-                      className="font-sans text-base font-semibold text-ink no-underline hover:text-ol"
-                    >
-                      {c.num} · {c.title}
-                    </Link>
-                    <span className="font-mono text-sm tabular-nums text-ink-muted">
-                      {cm == null ? "non évalué" : `${Math.round(cm)} %`}
-                    </span>
-                  </div>
-                  <div className="mt-3 space-y-2.5">
-                    {skillsOfChapter(c.slug).map((s) => {
-                      const st = skillState(profile, s.id);
-                      const m = skillMastery(profile, s.id, now);
-                      const isDue = due.includes(s.id);
-                      return (
-                        <div key={s.id}>
-                          <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
-                            <span className="text-ink-2">
-                              {s.label}
-                              {isDue ? <Tag kind="ot"> révision due</Tag> : null}
-                            </span>
-                            <span className="font-mono text-xs tabular-nums text-ink-muted">
-                              {st.attempts === 0 ? "—" : `${Math.round(m)} %`}
-                            </span>
-                          </div>
-                          <div className="h-1.5 overflow-hidden rounded-full bg-line">
-                            <div
-                              className={cn(
-                                "h-full",
-                                st.attempts === 0 ? "bg-line" : masteryTone(m),
-                              )}
-                              style={{ width: `${st.attempts === 0 ? 0 : m}%` }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
-
           <div className="mt-6 grid gap-3 md:grid-cols-2">
             <Card>
               <h3 className="mt-0 mb-2 font-sans text-base">Notions acquises</h3>
@@ -420,8 +665,9 @@ function FormateurPage() {
           <H3>Mon profil</H3>
           <Card>
             <p className="mt-0 text-sm text-ink-2">
-              Ton profil est stocké uniquement sur cet appareil. Exporte-le en JSON pour le
-              sauvegarder ou le transférer, ou réinitialise-le pour repartir de zéro.
+              Ton profil, ta progression de lecture et ta séance guidée sont stockés uniquement sur
+              cet appareil. Exporte-les en JSON pour les sauvegarder ou les transférer, ou
+              réinitialise tout pour repartir de zéro.
             </p>
             <div className="flex flex-wrap gap-2">
               <Button variant="ghost" onClick={downloadExport}>
@@ -472,6 +718,252 @@ function FormateurPage() {
   );
 }
 
+function ChapterPlanCard({
+  chapterPlan,
+  profile,
+  now,
+  due,
+  onStartAction,
+}: {
+  chapterPlan: ChapterPlan;
+  profile: ReturnType<typeof useLearnerStore.getState>["profile"];
+  now: number;
+  due: string[];
+  onStartAction: () => void;
+}) {
+  const action = chapterPlan.nextAction;
+  const isReadAction = action.kind === "read" || action.kind === "read-section";
+  const secTitle = sectionTitle(chapterPlan.slug, action.sectionId);
+  const cm = chapterMastery(profile, chapterPlan.slug, now);
+
+  return (
+    <Card>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex flex-wrap items-baseline gap-2">
+          <span className="font-mono text-xs text-ol">#{chapterPlan.workRank}</span>
+          <Link
+            to="/chapitre/$slug"
+            params={{ slug: chapterPlan.slug }}
+            className="font-sans text-base font-semibold text-ink no-underline hover:text-ol"
+          >
+            {chapterPlan.num} · {chapterPlan.title}
+          </Link>
+          <Tag kind={statusTone(chapterPlan.status)}>
+            {CHAPTER_STATUS_LABELS[chapterPlan.status]}
+          </Tag>
+          {chapterPlan.dueSkillIds.length > 0 ? (
+            <Tag kind="ot">
+              {chapterPlan.dueSkillIds.length} révision
+              {chapterPlan.dueSkillIds.length > 1 ? "s" : ""} due
+              {chapterPlan.dueSkillIds.length > 1 ? "s" : ""}
+            </Tag>
+          ) : null}
+        </div>
+        <span className="font-mono text-sm tabular-nums text-ink-muted">
+          {cm == null ? "non évalué" : `${Math.round(cm)} %`}
+        </span>
+      </div>
+      <p className="mt-1 mb-0 text-sm text-ink-muted">{chapterPlan.rationale}</p>
+      <p className="mt-1 mb-0 font-mono text-[11px] text-ink-muted">
+        {chapterPlan.evaluatedSkills}/{chapterPlan.totalSkills} compétences évaluées
+        {chapterPlan.read ? " · chapitre lu" : ""}
+      </p>
+
+      <div className="mt-3 space-y-2.5">
+        {skillsOfChapter(chapterPlan.slug).map((s) => {
+          const st = skillState(profile, s.id);
+          const m = skillMastery(profile, s.id, now);
+          const isDue = due.includes(s.id);
+          return (
+            <div key={s.id}>
+              <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
+                <span className="text-ink-2">
+                  {s.label}
+                  {isDue ? <Tag kind="ot"> révision due</Tag> : null}
+                </span>
+                <span className="font-mono text-xs tabular-nums text-ink-muted">
+                  {st.attempts === 0 ? "—" : `${Math.round(m)} %`}
+                </span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-line">
+                <div
+                  className={cn("h-full", st.attempts === 0 ? "bg-line" : masteryTone(m))}
+                  style={{ width: `${st.attempts === 0 ? 0 : m}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {isReadAction ? (
+          <Link
+            to="/chapitre/$slug"
+            params={{ slug: chapterPlan.slug }}
+            hash={action.sectionId}
+            className={cn(buttonVariants(), "no-underline")}
+          >
+            {secTitle ? `Lire : ${secTitle}` : action.label}
+          </Link>
+        ) : (
+          <Button onClick={onStartAction} disabled={action.questionIds.length === 0}>
+            {action.label}
+          </Button>
+        )}
+        <Link
+          to="/chapitre/$slug"
+          params={{ slug: chapterPlan.slug }}
+          className={cn(buttonVariants({ variant: "ghost" }), "no-underline")}
+        >
+          Ouvrir le chapitre
+        </Link>
+      </div>
+    </Card>
+  );
+}
+
+function GuidedReadStep({
+  step,
+  levelOverride,
+  onLevelChange,
+  onDone,
+}: {
+  step: GuidedStep;
+  levelOverride: ExplanationLevel | null;
+  onLevelChange: (level: ExplanationLevel | null) => void;
+  onDone: () => void;
+}) {
+  const explanation = explanationForChapter(step.chapter);
+  const level = levelOverride ?? step.level ?? "beginner";
+  const chapter = CHAPTERS.find((c) => c.slug === step.chapter);
+  const secTitle = sectionTitle(step.chapter, step.sectionId);
+  const skillLabel = step.skillId ? SKILL_BY_ID[step.skillId]?.label : undefined;
+
+  return (
+    <Card>
+      <p className="mt-0 font-mono text-xs tracking-widest text-ink-muted uppercase">
+        Étape lecture — chapitre {chapter?.num} · {chapter?.title}
+      </p>
+      <h3 className="mt-1 mb-2 font-sans text-base">{step.title}</h3>
+      {skillLabel ? (
+        <p className="mt-0 text-sm text-ink-2">
+          Compétence visée : <strong>{skillLabel}</strong>. Lis l'explication ci-dessous, puis
+          ouvre la section du chapitre pour le détail complet, les formules et les exemples.
+        </p>
+      ) : null}
+      {explanation ? (
+        <div className="mt-3">
+          <p className="mt-0 mb-2 font-sans text-sm font-semibold">{explanation.notion}</p>
+          <div className="mb-3 flex flex-wrap gap-2">
+            {(Object.keys(LEVEL_LABELS) as ExplanationLevel[]).map((l) => (
+              <button
+                key={l}
+                type="button"
+                onClick={() => onLevelChange(l)}
+                className={cn(
+                  "rounded-full border px-3 py-1.5 font-mono text-xs",
+                  level === l
+                    ? "border-ol bg-ol-soft font-semibold text-ol"
+                    : "border-line-strong text-ink-muted hover:border-ol",
+                )}
+              >
+                {LEVEL_LABELS[l]}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => onLevelChange(nextLevel(level))}
+              className="rounded-full border border-line-strong px-3 py-1.5 font-mono text-xs text-ink-muted hover:border-ol hover:text-ol"
+            >
+              Explique-moi autrement
+            </button>
+          </div>
+          <p className="mt-0 text-[0.95rem] leading-relaxed text-ink-2">
+            {explanation.explanations[level]}
+          </p>
+          <ul className="mt-3 mb-0 space-y-1 text-sm text-ink-muted">
+            {explanation.objectives.map((o) => (
+              <li key={o}>Objectif : {o}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <div className="mt-5 flex flex-wrap gap-2">
+        <Link
+          to="/chapitre/$slug"
+          params={{ slug: step.chapter }}
+          hash={step.sectionId}
+          className={cn(buttonVariants({ variant: "ghost" }), "no-underline")}
+        >
+          {secTitle ? `Ouvrir la section « ${secTitle} »` : "Ouvrir le chapitre"}
+        </Link>
+        <Button onClick={onDone}>J'ai lu — passer aux questions</Button>
+      </div>
+      <p className="mt-3 mb-0 text-xs text-ink-muted">
+        Si tu ouvres le chapitre, un bandeau en haut de la page te permettra de valider la lecture
+        et de revenir exactement à cette étape de ta séance guidée.
+      </p>
+    </Card>
+  );
+}
+
+function GuidedRecapList({
+  guided,
+}: {
+  guided: NonNullable<ReturnType<typeof useLearnerStore.getState>["course"]["guided"]>;
+}) {
+  const recap = guidedRecap(guided);
+  const totalOk = recap.reduce((a, r) => a + r.ok, 0);
+  const total = recap.reduce((a, r) => a + r.total, 0);
+  if (total === 0) {
+    return (
+      <p className="mt-0 mb-0 text-sm text-ink-muted">
+        Aucune question répondue dans cette séance guidée.
+      </p>
+    );
+  }
+  return (
+    <div>
+      <p className="mt-0 font-sans text-3xl font-semibold tabular-nums text-ol">
+        {totalOk} / {total}
+      </p>
+      <div className="mt-3 space-y-2">
+        {recap.map((r) => {
+          const chapter = CHAPTERS.find((c) => c.slug === r.chapter);
+          return (
+            <div key={r.chapter} className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="text-ink-2">
+                {chapter ? `${chapter.num} · ${chapter.title}` : r.chapter}
+              </span>
+              <span
+                className={cn(
+                  "font-mono tabular-nums",
+                  r.ok === r.total ? "text-good" : "text-crit",
+                )}
+              >
+                {r.ok}/{r.total}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function MiniStat({ label, value, detail }: { label: string; value: string; detail: string }) {
+  return (
+    <div className="rounded-[var(--radius-md)] border border-line bg-paper px-3 py-2.5">
+      <p className="mt-0 mb-0.5 font-mono text-[11px] tracking-widest text-ink-muted uppercase">
+        {label}
+      </p>
+      <p className="mt-0 mb-0 font-sans text-2xl font-semibold tabular-nums text-ol">{value}</p>
+      <p className="mt-0 mb-0 text-xs text-ink-muted">{detail}</p>
+    </div>
+  );
+}
+
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <Card>
@@ -514,6 +1006,10 @@ function SessionSummary({
   onClose: () => void;
   onRestart: () => void;
 }) {
+  const headingRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    afterRender(() => focusAndScroll(headingRef.current));
+  }, []);
   const bySkill = useMemo(() => {
     const map = new Map<string, { ok: number; total: number }>();
     for (const a of answers) {
@@ -530,7 +1026,11 @@ function SessionSummary({
 
   return (
     <div className="rounded-[var(--radius-lg)] bg-paper-card p-6 shadow-[var(--shadow-border)] md:p-8">
-      <p className="mt-0 font-mono text-xs tracking-widest text-ink-muted uppercase">
+      <p
+        ref={headingRef}
+        tabIndex={-1}
+        className="mt-0 scroll-mt-2 font-mono text-xs tracking-widest text-ink-muted uppercase outline-none"
+      >
         Bilan de séance
       </p>
       <p className="my-2 font-sans text-4xl font-semibold tabular-nums text-ol">
