@@ -27,7 +27,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Installer les dépendances
-        run: npm ci
+        run: npm install --no-audit --no-fund
       - name: Vérifier TypeScript
         run: npm run typecheck
       - name: Exécuter les tests
