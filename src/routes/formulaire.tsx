@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChapterHead, DataTable, Formula, Frac } from "@/components/content";
+import { ChapterHead, DataTable, Frac } from "@/components/content";
 import { findNav } from "@/lib/nav";
 
 export const Route = createFileRoute("/formulaire")({ component: Formulaire });
