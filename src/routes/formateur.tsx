@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Card, H3, Tag } from "@/components/content";
 import { PedagogyQuestion, type AnsweredInfo } from "@/components/pedagogy-question";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import {
   advanceGuided,
   buildCoursePlan,
