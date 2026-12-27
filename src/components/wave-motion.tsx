@@ -1,14 +1,14 @@
 import { Diagram } from "@/components/content";
 
-function PropagationArrow() {
+function PropagationArrow({ markerId }: { markerId: string }) {
   return (
     <g>
       <defs>
-        <marker id="wave-propagation-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <marker id={markerId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" fill="var(--ink-muted)" />
         </marker>
       </defs>
-      <line x1="24" y1="25" x2="326" y2="25" stroke="var(--ink-muted)" strokeWidth="1.6" markerEnd="url(#wave-propagation-arrow)" />
+      <line x1="24" y1="25" x2="326" y2="25" stroke="var(--ink-muted)" strokeWidth="1.6" markerEnd={`url(#${markerId})`} />
       <text x="175" y="16" textAnchor="middle" fill="var(--ink-muted)" fontSize="10">DIRECTION DE PROPAGATION</text>
     </g>
   );
@@ -18,7 +18,7 @@ function LongitudinalSketch() {
   const positions = [28, 38, 48, 58, 68, 96, 116, 136, 156, 166, 176, 186, 196, 224, 244, 264, 284, 294, 304, 314, 342];
   return (
     <svg viewBox="0 0 360 190" role="img" aria-label="Onde longitudinale : les particules se déplacent d'avant en arrière parallèlement à la propagation. Les zones de compression alternent avec les zones de raréfaction." className="h-auto w-full">
-      <PropagationArrow />
+      <PropagationArrow markerId="wave-propagation-ol" />
       <line x1="18" y1="104" x2="342" y2="104" stroke="var(--line-strong)" strokeWidth="1.2" strokeDasharray="4 4" />
       {positions.map((x, i) => (
         <circle key={i} cx={x} cy="104" r="4.3" fill="var(--ol)" opacity="0.9" />
@@ -52,7 +52,7 @@ function TransverseSketch() {
   const path = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
   return (
     <svg viewBox="0 0 360 190" role="img" aria-label="Onde transversale : les particules oscillent perpendiculairement à la direction de propagation. La courbe représente leur position à un instant donné." className="h-auto w-full">
-      <PropagationArrow />
+      <PropagationArrow markerId="wave-propagation-ot" />
       <line x1="18" y1="104" x2="342" y2="104" stroke="var(--line-strong)" strokeWidth="1.2" strokeDasharray="4 4" />
       <path d={path} fill="none" stroke="var(--ot)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
       {points.map((p, i) => (
@@ -76,7 +76,7 @@ function TransverseSketch() {
 function RayleighSketch() {
   return (
     <svg viewBox="0 0 360 190" role="img" aria-label="Onde de Rayleigh : les particules décrivent des trajectoires elliptiques près de la surface ; le mouvement diminue rapidement avec la profondeur." className="h-auto w-full">
-      <PropagationArrow />
+      <PropagationArrow markerId="wave-propagation-rayleigh" />
       <line x1="18" y1="75" x2="342" y2="75" stroke="var(--ink)" strokeWidth="2" />
       <text x="22" y="66" fontSize="10" fill="var(--ink-muted)">SURFACE DE LA PIÈCE</text>
       <g fill="none" stroke="var(--marge)" strokeWidth="1.8">
