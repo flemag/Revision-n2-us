@@ -5,7 +5,9 @@ import {
   H3,
   Tag,
 } from "@/components/content";
-import { RefractionStatic, WaveTypes } from "@/components/diagrams";
+import { AngleRefraction3D } from "@/components/inspection-3d";
+import { WaveMotionComparison } from "@/components/wave-motion";
+import { PlateControl3D } from "@/components/plate-control-3d";
 
 export function OndesChapter() {
   return (
@@ -72,7 +74,17 @@ export function OndesChapter() {
         </Card>
       </Grid2>
 
-      <WaveTypes />
+      <H3 id="mouvements">Visualiser le mouvement des particules</H3>
+      <p>
+        Attention à ne pas confondre le déplacement de l’onde avec celui des particules du matériau : l’onde transporte de l’énergie, tandis que les particules oscillent autour de leur position d’équilibre.
+      </p>
+      <WaveMotionComparison />
+
+      <H3 id="plaque-3d">Visualiser le contrôle d’une plaque</H3>
+      <p>
+        Voici une mise en situation en perspective : un palpeur droit est posé sur la face de la plaque. Il émet une onde longitudinale dans l’épaisseur ; les interfaces rencontrées peuvent renvoyer une partie de l’énergie vers le palpeur.
+      </p>
+      <PlateControl3D />
 
       <H3 id="surface">Ondes de surface</H3>
       <p>
@@ -131,7 +143,7 @@ export function OndesChapter() {
         la pièce : un écho « fantôme » apparaît alors, décalé en temps. À avoir en tête quand le
         palpeur est petit ou la fréquence basse.
       </p>
-      <RefractionStatic />
+      <AngleRefraction3D />
 
       <H3 id="couplant">Couplant</H3>
       <p>

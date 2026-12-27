@@ -7,6 +7,7 @@ import {
   Steps,
   Tag,
 } from "@/components/content";
+import { WeldInspection3D } from "@/components/inspection-3d";
 
 export function FitChapter() {
   return (
@@ -156,6 +157,7 @@ export function FitChapter() {
       <H3 id="soudures">
         Contrôle des soudures — défauts et stratégie <Tag kind="ot">nouveau — à valider</Tag>
       </H3>
+      <WeldInspection3D />
       <p>
         Le contrôle de soudures est l'application centrale du UT2 : c'est là que le choix des
         angles, des faces de balayage et des niveaux d'essai se joue. Le cadre usuel est{" "}

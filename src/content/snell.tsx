@@ -10,6 +10,7 @@ import {
   Result,
 } from "@/components/content";
 import { RefractionStatic } from "@/components/diagrams";
+import { AngleRefraction3D } from "@/components/inspection-3d";
 
 export function SnellChapter() {
   return (
@@ -65,6 +66,7 @@ export function SnellChapter() {
         </p>
       </Example>
       <RefractionStatic />
+      <AngleRefraction3D />
 
       <H3 id="critiques">Les deux angles critiques</H3>
       <p>

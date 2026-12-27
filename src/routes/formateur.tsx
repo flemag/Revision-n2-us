@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Card, H3, Tag } from "@/components/content";
 import { PedagogyQuestion, type AnsweredInfo } from "@/components/pedagogy-question";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import {
   advanceGuided,
   buildCoursePlan,
@@ -39,7 +40,7 @@ import {
   type ExplanationLevel,
 } from "@/lib/pedagogy/explanations";
 import { useLearnerStore } from "@/lib/pedagogy/learner-store";
-import { MISCONCEPTIONS } from "@/lib/pedagogy/misconceptions";
+import { getMisconception, MISCONCEPTIONS } from "@/lib/pedagogy/misconceptions";
 import { SKILLS, SKILL_BY_ID, skillsOfChapter, taggingOf } from "@/lib/pedagogy/skills";
 import { afterRender, focusAndScroll, scrollToElement } from "@/lib/scroll";
 import { CHAPTERS } from "@/lib/nav";
@@ -242,25 +243,24 @@ function FormateurPage() {
       : -1;
 
   return (
-    <article>
-      <div className="mb-8">
-        <span className="mb-1.5 block font-mono text-xs uppercase tracking-[0.12em] text-ol">
-          Formateur intelligent · 100 % local
-        </span>
-        <h1 className="font-sans text-3xl leading-tight tracking-tight md:text-4xl">
-          Mon formateur
-        </h1>
-        <p className="mt-2 max-w-2xl text-[1.05rem] text-ink-muted">
-          Ton formateur pilote toute ta révision : il suit tes compétences chapitre par chapitre,
-          identifie tes erreurs fréquentes, espace tes révisions et te dit quoi travailler
-          ensuite. Aucune IA externe : tout est calculé sur cet appareil, à partir des contenus
-          du cahier.
-        </p>
-      </div>
+    <article className="formateur-page mx-auto max-w-6xl pb-10">
+      <header className="formateur-hero mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span className="mb-2 inline-flex items-center gap-2 rounded-full bg-ol-soft px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-ol">
+            <span className="size-1.5 rounded-full bg-ol" /> Formateur UT2 · 100 % local
+          </span>
+          <h1 className="mb-1 font-sans text-3xl font-semibold leading-tight tracking-tight md:text-4xl">Mon espace de formation</h1>
+          <p className="m-0 max-w-2xl text-sm text-ink-muted md:text-base">Comprends tes résultats, cible tes difficultés et progresse à ton rythme. Tes données restent sur cet appareil.</p>
+        </div>
+        {hasProfile ? <div className="rounded-xl border border-line bg-paper-card px-4 py-3 sm:min-w-44"><p className="m-0 font-mono text-[10px] uppercase tracking-widest text-ink-muted">Maîtrise estimée</p><p className="m-0 font-sans text-3xl font-semibold tabular-nums text-ol">{Math.round(globalMastery(profile, now))}<span className="text-base"> %</span></p></div> : null}
+      </header>
+      <nav aria-label="Navigation du formateur" className="formateur-nav mb-6 flex gap-2 overflow-x-auto pb-2">
+        {[["#tableau-de-bord", "Vue d'ensemble"], ["#plan", "Plan de révision"], ["#competences", "Compétences"], ["#erreurs", "Mes erreurs"], ["#profil", "Mon profil"]].map(([href, label]) => <a key={href} href={href} className="shrink-0 rounded-full border border-line-strong bg-paper-card px-4 py-2 font-sans text-xs font-semibold text-ink-2 no-underline transition hover:border-ol hover:text-ol">{label}</a>)}
+      </nav>
 
       {/* Tableau de bord global : avancement du cours entier */}
-      <section ref={dashboardRef} id="tableau-de-bord" className="mb-8 scroll-mt-2">
-        <Card>
+      <section ref={dashboardRef} id="tableau-de-bord" className="formateur-overview mb-8 scroll-mt-24">
+        <Card className="formateur-overview-card">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="mt-0 mb-0 font-sans text-lg">Avancement du cours</h2>
             <span className="font-mono text-sm tabular-nums text-ink-muted">
@@ -318,7 +318,7 @@ function FormateurPage() {
 
       {/* Séance guidée de révision complète */}
       {guided ? (
-        <section ref={guidedRef} id="seance-guidee" className="mb-10 scroll-mt-2">
+        <section ref={guidedRef} id="seance-guidee" className="formateur-guided-session mb-10 scroll-mt-24">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2
               ref={guidedHeadingRef}
@@ -465,8 +465,8 @@ function FormateurPage() {
       ) : null}
 
       {/* Plan de révision complet des 9 chapitres */}
-      <section ref={planRef} id="plan" className="mb-10 scroll-mt-2">
-        <H3>Plan de révision — les 9 chapitres</H3>
+      <section ref={planRef} id="plan" className="formateur-plan mb-10 scroll-mt-24">
+        <H3 id="competences">Plan de révision — les 9 chapitres</H3>
         <p className="-mt-1 mb-4 text-sm text-ink-muted">
           Ordre de travail conseillé par ton formateur : révisions dues et lacunes d'abord,
           chapitres non vus ensuite dans l'ordre du cours, chapitres maîtrisés en entretien. Chaque
@@ -590,7 +590,7 @@ function FormateurPage() {
             />
           </div>
 
-          <H3>Mes principales lacunes</H3>
+          <H3 id="erreurs">Mes principales lacunes et erreurs fréquentes</H3>
           {weak.length === 0 ? (
             <p className="text-sm text-ink-muted">
               Pas encore assez de réponses pour dégager des lacunes.
@@ -624,6 +624,34 @@ function FormateurPage() {
                   </li>
                 ))}
               </ul>
+            </Card>
+          ) : null}
+
+          {errorsCount > 0 ? (
+            <Card className="mt-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="mb-1 mt-0 font-sans text-base">Reprendre une erreur précise</h3>
+                  <p className="m-0 text-xs text-ink-muted">Retrouve ta réponse, la correction et la confusion identifiée.</p>
+                </div>
+                <Button variant="ghost" onClick={() => startMode("errors", "Révision de mes erreurs", 8)}>Tout retravailler</Button>
+              </div>
+              <div className="space-y-3">
+                {errorQuestionIds(profile).slice(0, 3).map((id) => {
+                  const question = QUESTIONS.find((item) => item.id === id);
+                  if (!question) return null;
+                  const answer = [...profile.history].reverse().find((item) => item.questionId === id && !item.correct);
+                  const misconception = answer ? getMisconception(id, answer.choice) : undefined;
+                  return (
+                    <div key={id} className="rounded-lg border border-line p-3">
+                      <p className="mb-2 mt-0 text-sm font-semibold text-ink">{question.q}</p>
+                      <p className="mb-1 mt-0 text-xs text-crit">Ta réponse : {answer ? question.choices[answer.choice] : "Réponse incorrecte enregistrée"}</p>
+                      <p className="mb-2 mt-0 text-xs text-good">Réponse attendue : {question.choices[question.answer]}</p>
+                      <p className="mb-0 mt-0 text-xs leading-relaxed text-ink-muted">{misconception?.feedback ?? question.why}</p>
+                    </div>
+                  );
+                })}
+              </div>
             </Card>
           ) : null}
 
@@ -662,7 +690,7 @@ function FormateurPage() {
             </Card>
           </div>
 
-          <H3>Mon profil</H3>
+          <H3 id="profil">Mon profil d'apprentissage</H3>
           <Card>
             <p className="mt-0 text-sm text-ink-2">
               Ton profil, ta progression de lecture et ta séance guidée sont stockés uniquement sur

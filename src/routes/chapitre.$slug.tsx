@@ -1,7 +1,8 @@
 import { createFileRoute, Link, notFound, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { ChapterHead } from "@/components/content";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { CHAPTER_CONTENT } from "@/content/registry";
 import { CHAPTERS, findNav } from "@/lib/nav";
 import {

@@ -9,7 +9,7 @@ import {
   H3,
   Result,
 } from "@/components/content";
-import { SkipDiagram } from "@/components/diagrams";
+import { AngleSkip3D } from "@/components/inspection-3d";
 
 export function GeometrieChapter() {
   return (
@@ -19,7 +19,7 @@ export function GeometrieChapter() {
         d'erreurs d'examen. Toutes les formules sont dans le plan de la pièce, OT, incidence
         oblique.
       </p>
-      <SkipDiagram />
+      <AngleSkip3D />
 
       <H3 id="trig">Les trois grandeurs liées</H3>
       <p>
