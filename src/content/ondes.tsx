@@ -5,7 +5,7 @@ import {
   H3,
   Tag,
 } from "@/components/content";
-import { RefractionStatic } from "@/components/diagrams";
+import { AngleRefraction3D } from "@/components/inspection-3d";
 import { WaveMotionComparison } from "@/components/wave-motion";
 import { PlateControl3D } from "@/components/plate-control-3d";
 
@@ -143,7 +143,7 @@ export function OndesChapter() {
         la pièce : un écho « fantôme » apparaît alors, décalé en temps. À avoir en tête quand le
         palpeur est petit ou la fréquence basse.
       </p>
-      <RefractionStatic />
+      <AngleRefraction3D />
 
       <H3 id="couplant">Couplant</H3>
       <p>
