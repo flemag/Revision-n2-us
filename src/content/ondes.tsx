@@ -5,7 +5,8 @@ import {
   H3,
   Tag,
 } from "@/components/content";
-import { RefractionStatic, WaveTypes } from "@/components/diagrams";
+import { RefractionStatic } from "@/components/diagrams";
+import { WaveMotionComparison } from "@/components/wave-motion";
 
 export function OndesChapter() {
   return (
@@ -72,7 +73,11 @@ export function OndesChapter() {
         </Card>
       </Grid2>
 
-      <WaveTypes />
+      <H3 id="mouvements">Visualiser le mouvement des particules</H3>
+      <p>
+        Attention à ne pas confondre le déplacement de l’onde avec celui des particules du matériau : l’onde transporte de l’énergie, tandis que les particules oscillent autour de leur position d’équilibre.
+      </p>
+      <WaveMotionComparison />
 
       <H3 id="surface">Ondes de surface</H3>
       <p>
