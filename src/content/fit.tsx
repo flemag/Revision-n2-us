@@ -5,7 +5,6 @@ import {
   Placeholder,
   Step,
   Steps,
-  Tag,
 } from "@/components/content";
 import { WeldInspection3D } from "@/components/inspection-3d";
 
@@ -33,27 +32,24 @@ export function FitChapter() {
           </Step>
           <Step title="Références normatives">
             <DataTable
-              headers={["Référence", "Rôle", "Statut au 09/12/2026"]}
+              headers={["Référence", "Rôle", "Statut"]}
               rows={[
-                ["NF EN ISO 9712", "Certification du personnel", "NF EN ISO 9712:2022 (texte ISO 9712:2021)"],
-                ["ISO 2400:2025", "Bloc étalon n° 1 (V1)", "Édition publiée : 2025"],
-                ["ISO 7963:2022", "Bloc étalon n° 2 (V2)", "Édition publiée : 2022"],
-                ["NF EN ISO 22232-1:2020", "Caractérisation — appareils", "Publiée ; révision en cours : ISO/WD 22232-1 (projet de travail)"],
-                ["NF EN ISO 22232-2:2020", "Caractérisation — traducteurs", "Publiée ; révision en préparation : ISO/AWI 22232-2"],
-                ["NF EN ISO 22232-3:2020", "Caractérisation — équipement complet", "Publiée ; révision en préparation : ISO/AWI 22232-3"],
-                ["NF EN 10160:1999", "US des produits plats acier, 6 ≤ e ≤ 200 mm (édition publiée actuelle)", "Édition publiée ; vérifier le référentiel contractuel"],
-                ["NF EN 10228-3:2016", "US des pièces forgées ferritiques / martensitiques", "Édition publiée ; vérifier le référentiel contractuel"],
+                ["NF EN ISO 9712", "Certification du personnel", "Édition à vérifier dans le référentiel contractuel"],
+                ["ISO 2400", "Bloc étalon n° 1 (V1)", "Édition à vérifier dans le sujet"],
+                ["ISO 7963", "Bloc étalon n° 2 (V2)", "Édition à vérifier dans le sujet"],
+                ["NF EN ISO 22232-1", "Caractérisation — appareils", "Édition publiée applicable à confirmer"],
+                ["NF EN ISO 22232-2", "Caractérisation — traducteurs", "Édition publiée applicable à confirmer"],
+                ["NF EN ISO 22232-3", "Caractérisation — équipement complet", "Édition publiée applicable à confirmer"],
+                ["NF EN 10160", "US des produits plats acier", "Édition exigée par le sujet / contrat"],
+                ["NF EN 10228-3", "US des pièces forgées ferritiques / martensitiques", "Édition exigée par le sujet / contrat"],
               ]}
             />
             <Callout kind="savoir">
               <p className="mb-0">
-                <strong>À retenir — ISO 22232 :</strong> les éditions 2020 des parties 1, 2 et 3
-                restent les éditions publiées actuellement. L'ISO a toutefois lancé leur révision.
-                La partie 1 est au stade <strong>WD</strong> (projet de travail) ; les parties 2 et 3
-                sont au stade <strong>AWI</strong> (travaux approuvés / en préparation). Ces projets
-                ne sont pas des normes publiées et ne remplacent pas encore les éditions 2020.
-                Pour un contrôle réel, appliquer l'édition exigée par le contrat, le code et la
-                procédure approuvée.
+                <strong>À retenir — ISO 22232 :</strong> la série ISO 22232 est la base de la
+                caractérisation des appareils, traducteurs et équipements US. Pour un contrôle réel,
+                on applique l'édition exigée par le contrat, le code et la procédure approuvée ;
+                les états de révision ou les projets ne remplacent pas une norme publiée.
               </p>
             </Callout>
           </Step>
@@ -101,9 +97,9 @@ export function FitChapter() {
           <Step title="Calibration">
             <ul className="mb-0">
               <li>
-                Bloc étalon n°1 / V1 : réglages et vérifications selon la procédure applicable et les
-                caractéristiques de l'équipement — notamment distance, linéarité et paramètres requis
-                par l'ISO 22232-3:2020 (édition publiée actuelle à la date de mise à jour ; révision en cours).
+                Bloc étalon n°1 / V1 : réglages et vérifications selon la procédure applicable, la
+                norme choisie pour caractériser l'équipement et les caractéristiques du traducteur
+                (notamment distance, linéarité et paramètres requis).
               </li>
               <li>Cale à gradins : CAD, courbe infinie et courbe Ø5, sur 5 points.</li>
             </ul>
@@ -137,7 +133,7 @@ export function FitChapter() {
                 N° de pièce, cotes, date, nom et niveau du contrôleur, type et n° appareil /
                 palpeur.
               </li>
-              <li>Norme → NF EN 10160:1999 (dans cet exemple plaque ; vérifier l'édition demandée et toute révision applicable).</li>
+              <li>Norme → NF EN 10160 (dans cet exemple plaque ; vérifier l'édition demandée et toute révision applicable).</li>
               <li>Critère d'acceptation → sujet.</li>
               <li>
                 Sanction : <strong>accepté</strong> ou <strong>rebut</strong>.
@@ -154,9 +150,7 @@ export function FitChapter() {
         </Steps>
       </div>
 
-      <H3 id="soudures">
-        Contrôle des soudures — défauts et stratégie <Tag kind="ot">nouveau — à valider</Tag>
-      </H3>
+      <H3 id="soudures">Contrôle des soudures — défauts et stratégie</H3>
       <WeldInspection3D />
       <p>
         Le contrôle de soudures est l'application centrale du UT2 : c'est là que le choix des

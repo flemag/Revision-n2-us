@@ -9,7 +9,6 @@ import {
   Grid2,
   H3,
   Result,
-  Tag,
 } from "@/components/content";
 import { BeamVolume3D } from "@/components/inspection-3d";
 
@@ -146,9 +145,7 @@ export function ChampsChapter() {
         Pour le calculateur N₀ / Θ : <Link to="/atelier">atelier</Link>.
       </p>
 
-      <H3 id="resolution">
-        Pouvoir de résolution <Tag kind="ot">nouveau — à valider</Tag>
-      </H3>
+      <H3 id="resolution">Pouvoir de résolution</H3>
       <p>
         La <strong>résolution axiale</strong> (en profondeur) est la plus petite distance entre
         deux réflecteurs alignés sur le faisceau qui donne encore deux échos séparés : elle

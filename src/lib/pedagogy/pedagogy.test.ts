@@ -19,9 +19,36 @@ import {
 import { getMisconception, MISCONCEPTIONS } from "./misconceptions.ts";
 import { QUESTION_TAGGING, SKILLS, SKILL_BY_ID } from "./skills.ts";
 import { CHAPTER_EXPLANATIONS, levelForMastery } from "./explanations.ts";
+import { MATERIALS, STEEL_L, STEEL_T, WATER_L } from "../materials.ts";
 
 const NOW = 1_700_000_000_000;
 const DAY = 24 * 60 * 60 * 1000;
+
+describe("données techniques utilisées dans les cours", () => {
+  it("conserve des célérités cohérentes pour les exemples", () => {
+    const water = MATERIALS.find((material) => material.id === "eau")!;
+    const steel = MATERIALS.find((material) => material.id === "acier")!;
+    assert.ok(water.vL !== null && Math.abs(water.vL - 1480) < 5);
+    assert.equal(WATER_L, 1480);
+    assert.equal(steel.vL, STEEL_L);
+    assert.equal(steel.vT, STEEL_T);
+  });
+
+  it("calcule les exemples Snell et champ proche sans contradiction", () => {
+    const sin7 = Math.sin((7 * Math.PI) / 180);
+    const olAngle = Math.asin((sin7 * 5950) / 1480);
+    const otAngle = Math.asin((sin7 * 3200) / 1480);
+    assert.ok(Math.abs((olAngle * 180) / Math.PI - 29.4) < 0.2);
+    assert.ok(Math.abs((otAngle * 180) / Math.PI - 15.3) < 0.2);
+
+    const diameter = 20;
+    const frequencyHz = 2e6;
+    const wavelength = (STEEL_L / frequencyHz) / 0.001;
+    const nearField = (diameter * diameter) / (4 * wavelength);
+    assert.ok(Math.abs(wavelength - 2.96) < 0.01);
+    assert.ok(Math.abs(nearField - 33.8) < 0.2);
+  });
+});
 
 function question(id: string) {
   const q = QUESTIONS.find((x) => x.id === id);

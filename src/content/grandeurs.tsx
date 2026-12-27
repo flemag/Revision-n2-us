@@ -8,7 +8,6 @@ import {
   Grid2,
   H3,
   Result,
-  Tag,
 } from "@/components/content";
 import { ImpedanceCases } from "@/components/diagrams";
 import { Link } from "@tanstack/react-router";
@@ -179,9 +178,7 @@ export function GrandeursChapter() {
         </p>
       </Callout>
 
-      <H3 id="attenuation">
-        Atténuation et mesure d'épaisseur <Tag kind="ot">nouveau — à valider</Tag>
-      </H3>
+      <H3 id="attenuation">Atténuation et mesure d'épaisseur</H3>
       <p>
         En traversant la pièce, l'onde perd de l'amplitude pour deux raisons : l'
         <strong>absorption</strong> (énergie convertie en chaleur, croissante avec la fréquence)

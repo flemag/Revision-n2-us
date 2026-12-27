@@ -153,9 +153,7 @@ export function OndesChapter() {
         ligne à retard.
       </p>
 
-      <H3 id="traducteurs">
-        Traducteurs et techniques d'examen <Tag kind="ot">nouveau — à valider</Tag>
-      </H3>
+      <H3 id="traducteurs">Traducteurs et techniques d'examen</H3>
       <p>
         Le choix du traducteur et de la technique fait partie du travail du niveau 2 : il
         conditionne ce que le contrôle peut voir, et ce qu'il manquera.
