@@ -7,6 +7,7 @@ import {
 } from "@/components/content";
 import { RefractionStatic } from "@/components/diagrams";
 import { WaveMotionComparison } from "@/components/wave-motion";
+import { PlateControl3D } from "@/components/plate-control-3d";
 
 export function OndesChapter() {
   return (
@@ -78,6 +79,12 @@ export function OndesChapter() {
         Attention à ne pas confondre le déplacement de l’onde avec celui des particules du matériau : l’onde transporte de l’énergie, tandis que les particules oscillent autour de leur position d’équilibre.
       </p>
       <WaveMotionComparison />
+
+      <H3 id="plaque-3d">Visualiser le contrôle d’une plaque</H3>
+      <p>
+        Voici une mise en situation en perspective : un palpeur droit est posé sur la face de la plaque. Il émet une onde longitudinale dans l’épaisseur ; les interfaces rencontrées peuvent renvoyer une partie de l’énergie vers le palpeur.
+      </p>
+      <PlateControl3D />
 
       <H3 id="surface">Ondes de surface</H3>
       <p>
