@@ -1,4 +1,4 @@
-import { Callout, DataTable, H3, Tag } from "@/components/content";
+import { Callout, DataTable, H3 } from "@/components/content";
 import { ForgingDefects3D } from "@/components/inspection-3d";
 
 export function ForgeChapter() {
@@ -105,9 +105,7 @@ export function ForgeChapter() {
         </li>
       </ul>
 
-      <H3 id="moulees">
-        Et les pièces moulées ? <Tag kind="ot">nouveau — à valider</Tag>
-      </H3>
+      <H3 id="moulees">Et les pièces moulées ?</H3>
       <p>
         Le référentiel UT2 couvre aussi les <strong>pièces moulées</strong> (fonderie), qui ne
         relèvent pas de l'EN 10228-3 : le contrôle US des pièces moulées en acier relève de la

@@ -17,18 +17,21 @@ export function EtalonnageChapter() {
   return (
     <>
       <p>
-        Cadre normatif : caractérisation de l'équipement complet selon{" "}
-        <strong>NF EN ISO 22232-3:2020</strong> (qui a remplacé l'EN 12668-3). Le bloc étalon n° 1
-        est spécifié par <strong>ISO 2400</strong> (édition actuellement publiée : 2025) ; le n° 2,
-        plus petit, par <strong>ISO 7963:2022</strong>. Vérifie toujours l'édition exigée par le
-        sujet, le client ou la procédure applicable.
+        Cadre normatif : caractérisation de l'équipement complet selon la série{" "}
+        <strong>NF EN ISO 22232</strong>, dont la partie 3 couvre l'équipement complet (elle remplace
+        l'approche historique de l'EN 12668-3). Le bloc étalon n° 1 est spécifié par{" "}
+        <strong>ISO 2400</strong> ; le n° 2, plus petit, par <strong>ISO 7963</strong>. Vérifie
+        toujours les éditions exigées par le sujet, le client ou la procédure applicable.
       </p>
 
       <H3 id="v1">La cale V1 — bloc n° 1</H3>
       <p>
-        Bloc étalon n°1 conforme à l'ISO 2400:2025. Il sert, selon la procédure applicable, au réglage
+        Bloc étalon n°1 conforme à l'ISO 2400. Il sert, selon la procédure applicable, au réglage
         et à la vérification de paramètres tels que la base de temps, le zéro, le point d'émergence,
         l'angle et les performances de l'équipement.
+        La fiche du modèle représenté indique une épaisseur de 25 mm et des trous de Ø 1,5 mm et
+        Ø 50 mm ; les cotes complètes et tolérances sont à relever sur le plan de fabrication fourni
+        avec le bloc.
       </p>
       <V1Calibration3D />
       <Grid3>
@@ -62,7 +65,7 @@ export function EtalonnageChapter() {
             n'est pas de même nature (ou de même état de surface) que le bloc de référence.
           </li>
           <li>
-            La cale n°2 est spécifiée par l'ISO 7963:2022. Ses caractéristiques et son emploi doivent être
+            La cale n°2 est spécifiée par l'ISO 7963. Ses caractéristiques et son emploi doivent être
             repris selon la géométrie du bloc et la procédure applicable ; ne pas mémoriser ici une
             combinaison de rayons comme règle universelle.
           </li>
@@ -116,9 +119,10 @@ export function EtalonnageChapter() {
             </p>
             <Formula title="Écart signal / bruit">ΔG = G1 − G2</Formula>
             <p className="text-sm">
-              Exemple : G1 = 42 dB, G2 = 107 dB → ΔG = −65 dB, soit une <strong>marge de
-              65 dB</strong> si la fiche technique exprime le S/B comme une marge positive.
-              Conserve toujours la convention définie par la procédure ou la norme utilisée.
+              Exemple : G1 = 42 dB, G2 = 107 dB → ΔG = −65 dB. On peut exprimer la même
+              différence comme une <strong>marge S/B positive de 65 dB</strong> en prenant
+              G2 − G1. Conserve toujours la convention définie par la procédure ou la norme
+              utilisée : certaines fiches donnent ΔG = G2 − G1 ou parlent directement de marge.
             </p>
           </Step>
           <Step title="Durée d'impulsion">

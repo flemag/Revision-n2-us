@@ -8,7 +8,6 @@ import {
   Grid2,
   H3,
   Result,
-  Tag,
 } from "@/components/content";
 import { AvgSketch } from "@/components/diagrams";
 
@@ -134,10 +133,7 @@ export function AvgChapter() {
         Calculateur dB : <Link to="/atelier">atelier</Link>.
       </p>
 
-      <H3 id="seuils">
-        Réglage en sensibilité : référence, seuils et transfert{" "}
-        <Tag kind="ot">nouveau — à valider</Tag>
-      </H3>
+      <H3 id="seuils">Réglage en sensibilité : référence, seuils et transfert</H3>
       <p>
         Régler en sensibilité, c'est décider à partir de quelle amplitude un écho compte. Le
         réglage en distance dit <em>où</em> est l'écho ; le réglage en sensibilité dit{" "}

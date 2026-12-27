@@ -282,40 +282,6 @@ export function SkipDiagram() {
   );
 }
 
-export function V1Block() {
-  return (
-    <Diagram caption="Bloc n° 1 (ISO 2400) — A : résolution palpeur droit · B : angle de réfraction · C : point d'émergence (rayon 100 mm).">
-      <svg viewBox="0 0 500 220" className="mx-auto h-auto w-full max-w-[560px]" role="img" aria-label="Cale V1">
-        <path
-          d="M100,40 A60,100 0 0,0 100,160 L460,160 A20,20 0 0,0 480,140 L480,60 A20,20 0 0,0 460,40 Z"
-          fill="var(--paper)"
-          stroke="var(--ink-2)"
-          strokeWidth="2"
-        />
-        <rect x="132" y="150" width="14" height="10" fill="var(--marge)" />
-        <text x="139" y="182" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--marge)" fontFamily="var(--font-mono)">
-          C
-        </text>
-        <rect x="205" y="88" width="10" height="24" fill="var(--crit)" />
-        <text x="210" y="76" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--crit)" fontFamily="var(--font-mono)">
-          A
-        </text>
-        <circle cx="400" cy="100" r="17" fill="none" stroke="var(--ol)" strokeWidth="2.4" />
-        <line x1="400" y1="80" x2="400" y2="70" stroke="var(--ol)" strokeWidth="2" />
-        <line x1="400" y1="120" x2="400" y2="130" stroke="var(--ol)" strokeWidth="2" />
-        <line x1="380" y1="100" x2="370" y2="100" stroke="var(--ol)" strokeWidth="2" />
-        <line x1="420" y1="100" x2="430" y2="100" stroke="var(--ol)" strokeWidth="2" />
-        <text x="400" y="150" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--ol)" fontFamily="var(--font-mono)">
-          B
-        </text>
-        <text x="248" y="32" fontSize="11" fill="var(--ink-muted)" fontFamily="var(--font-mono)">
-          R = 100 mm
-        </text>
-      </svg>
-    </Diagram>
-  );
-}
-
 export function AvgSketch() {
   return (
     <Diagram caption="Lecture schématique (courbes non à l'échelle) : de D_EF sur ∞ on lit les dB, on ajoute le gain, on recoupe D_ED.">
