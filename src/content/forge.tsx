@@ -1,4 +1,5 @@
 import { Callout, DataTable, H3, Tag } from "@/components/content";
+import { ForgingDefects3D } from "@/components/inspection-3d";
 
 export function ForgeChapter() {
   return (
@@ -76,6 +77,7 @@ export function ForgeChapter() {
           ],
         ]}
       />
+      <ForgingDefects3D />
       <Callout kind="astuce" title="Comment les distinguer à l'US">
         <ul className="mb-0 pl-5">
           <li>
