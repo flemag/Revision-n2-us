@@ -271,3 +271,222 @@
     transition: none;
   }
 }
+
+
+/* ─────────────────────────────────────────────────────────────
+   Formateur UT2 · couche de confort visuel
+   Palette existante conservée, compatible thème clair / sombre.
+   ───────────────────────────────────────────────────────────── */
+.formateur-page {
+  --formateur-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --formateur-card-shadow:
+    0 1px 2px rgba(24, 39, 36, 0.035),
+    0 10px 28px -20px rgba(24, 39, 36, 0.22),
+    0 0 0 1px rgba(24, 39, 36, 0.035);
+  width: min(100%, 76rem);
+  padding-inline: clamp(0.85rem, 2.2vw, 1.5rem);
+}
+
+.dark .formateur-page {
+  --formateur-card-shadow:
+    0 12px 32px -22px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(255, 255, 255, 0.045);
+}
+
+.formateur-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.15rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(ellipse at 92% 8%, color-mix(in srgb, var(--ol) 13%, transparent), transparent 38%),
+    linear-gradient(135deg, var(--paper-card), color-mix(in srgb, var(--paper-card) 82%, var(--ol-soft)));
+  box-shadow: var(--formateur-card-shadow);
+}
+
+.formateur-hero h1 {
+  letter-spacing: -0.045em;
+}
+
+.formateur-hero > div:last-child {
+  min-width: 9.5rem;
+  border-color: color-mix(in srgb, var(--ol) 25%, var(--line));
+  background: color-mix(in srgb, var(--paper-card) 82%, var(--ol-soft));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.formateur-nav {
+  position: sticky;
+  z-index: 20;
+  top: 4.25rem;
+  margin-inline: calc(clamp(0.85rem, 2.2vw, 1.5rem) * -1);
+  padding: 0.55rem clamp(0.85rem, 2.2vw, 1.5rem) 0.7rem;
+  border-block: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+}
+
+.formateur-nav a {
+  min-height: 2.7rem;
+  border-radius: 999px;
+  transition:
+    color 180ms var(--formateur-ease),
+    border-color 180ms var(--formateur-ease),
+    background 180ms var(--formateur-ease),
+    transform 180ms var(--formateur-ease);
+}
+
+.formateur-nav a:hover {
+  background: var(--ol-soft);
+  transform: translateY(-1px);
+}
+
+.formateur-overview-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ol) 24%, var(--line));
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--ol) 10%, transparent), transparent 42%),
+    var(--paper-card);
+  box-shadow: var(--formateur-card-shadow);
+}
+
+.formateur-overview-card > div:first-child > h2 {
+  letter-spacing: -0.035em;
+}
+
+.formateur-overview-card [class*="bg-line"] {
+  border-radius: 999px;
+}
+
+.formateur-page > section,
+.formateur-page > div,
+.formateur-page .formateur-guided-session {
+  scroll-margin-top: 6.5rem;
+}
+
+.formateur-page [class*="rounded-[var(--radius-lg)]"] {
+  box-shadow: var(--formateur-card-shadow);
+  transition:
+    border-color 180ms var(--formateur-ease),
+    box-shadow 180ms var(--formateur-ease),
+    transform 180ms var(--formateur-ease);
+}
+
+.formateur-page .formateur-plan > div > div {
+  border-color: color-mix(in srgb, var(--line-strong) 72%, transparent);
+}
+
+.formateur-page [role="progressbar"],
+.formateur-page .formateur-overview-card .rounded-full {
+  border-radius: 999px;
+}
+
+.formateur-page button:not(:disabled) {
+  transition:
+    transform 160ms var(--formateur-ease),
+    box-shadow 160ms var(--formateur-ease),
+    background-color 160ms var(--formateur-ease);
+}
+
+.formateur-page button:not(:disabled):active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.formateur-page :is(a, button):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ot) 75%, transparent);
+  outline-offset: 3px;
+  border-radius: 0.65rem;
+}
+
+.formateur-page p {
+  line-height: 1.65;
+}
+
+.formateur-page h2,
+.formateur-page h3 {
+  letter-spacing: -0.035em;
+}
+
+.formateur-page .formateur-guided-session {
+  padding: clamp(0.85rem, 2.5vw, 1.4rem);
+  border: 1px solid color-mix(in srgb, var(--ol) 22%, var(--line));
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--ol-soft) 26%, var(--paper));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .formateur-page [class*="rounded-[var(--radius-lg)]"]:hover {
+    box-shadow:
+      0 12px 30px -22px rgba(24, 39, 36, 0.3),
+      0 0 0 1px color-mix(in srgb, var(--ol) 10%, var(--line));
+  }
+}
+
+@media (max-width: 640px) {
+  .formateur-page {
+    padding-inline: 0.85rem;
+  }
+
+  .formateur-hero {
+    border-radius: 1.15rem;
+    padding: 1.1rem;
+  }
+
+  .formateur-hero h1 {
+    font-size: clamp(1.8rem, 8vw, 2.25rem);
+  }
+
+  .formateur-hero > div:last-child {
+    width: 100%;
+  }
+
+  .formateur-nav {
+    top: 3.5rem;
+    margin-inline: -0.85rem;
+    padding-inline: 0.85rem;
+    gap: 0.45rem;
+  }
+
+  .formateur-nav a {
+    min-height: 2.8rem;
+    padding-inline: 0.9rem;
+    font-size: 0.75rem;
+  }
+
+  .formateur-overview-card {
+    padding: 1rem;
+    border-radius: 1.1rem;
+  }
+
+  .formateur-page .formateur-guided-session {
+    margin-inline: -0.15rem;
+    padding: 0.8rem;
+    border-radius: 1rem;
+  }
+
+  .formateur-page button,
+  .formateur-page a {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}
+
+@media (min-width: 768px) {
+  .formateur-page > section {
+    scroll-margin-top: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .formateur-page *,
+  .formateur-page *::before,
+  .formateur-page *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
