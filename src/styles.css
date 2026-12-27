@@ -212,3 +212,57 @@
     margin: 0 !important;
   }
 }
+
+
+/* Formateur UT2 — interface de formation mobile-first */
+.formateur-page {
+  scroll-behavior: smooth;
+}
+
+.formateur-page section[id] {
+  scroll-margin-top: 1.5rem;
+}
+
+.formateur-nav {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.formateur-nav a {
+  min-height: 2.65rem;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.formateur-page [role="progressbar"] > div {
+  transition: width 240ms ease;
+}
+
+@media (max-width: 640px) {
+  .formateur-page {
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+
+  .formateur-page button,
+  .formateur-page a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .formateur-page :is(button, a) {
+    touch-action: manipulation;
+  }
+
+  .formateur-page article,
+  .formateur-page section {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .formateur-page,
+  .formateur-page [role="progressbar"] > div {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}
