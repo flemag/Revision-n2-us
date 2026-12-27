@@ -11,7 +11,7 @@ import {
   Result,
   Tag,
 } from "@/components/content";
-import { BeamZones } from "@/components/diagrams";
+import { BeamVolume3D } from "@/components/inspection-3d";
 
 export function ChampsChapter() {
   return (
@@ -72,7 +72,7 @@ export function ChampsChapter() {
         En immersion, un traducteur focalisé permet de sortir du champ proche (la focale
         acoustique remplace N₀).
       </p>
-      <BeamZones />
+      <BeamVolume3D />
 
       <H3 id="focale">Zone de sensibilité autour du champ proche</H3>
       <p>
