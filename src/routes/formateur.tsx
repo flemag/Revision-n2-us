@@ -39,7 +39,7 @@ import {
   type ExplanationLevel,
 } from "@/lib/pedagogy/explanations";
 import { useLearnerStore } from "@/lib/pedagogy/learner-store";
-import { MISCONCEPTIONS } from "@/lib/pedagogy/misconceptions";
+import { getMisconception, MISCONCEPTIONS } from "@/lib/pedagogy/misconceptions";
 import { SKILLS, SKILL_BY_ID, skillsOfChapter, taggingOf } from "@/lib/pedagogy/skills";
 import { afterRender, focusAndScroll, scrollToElement } from "@/lib/scroll";
 import { CHAPTERS } from "@/lib/nav";
@@ -623,6 +623,34 @@ function FormateurPage() {
                   </li>
                 ))}
               </ul>
+            </Card>
+          ) : null}
+
+          {errorsCount > 0 ? (
+            <Card className="mt-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="mb-1 mt-0 font-sans text-base">Reprendre une erreur précise</h3>
+                  <p className="m-0 text-xs text-ink-muted">Retrouve ta réponse, la correction et la confusion identifiée.</p>
+                </div>
+                <Button variant="ghost" onClick={() => startMode("errors", "Révision de mes erreurs", 8)}>Tout retravailler</Button>
+              </div>
+              <div className="space-y-3">
+                {errorQuestionIds(profile).slice(0, 3).map((id) => {
+                  const question = QUESTIONS.find((item) => item.id === id);
+                  if (!question) return null;
+                  const answer = [...profile.history].reverse().find((item) => item.questionId === id && !item.correct);
+                  const misconception = answer ? getMisconception(id, answer.choice) : undefined;
+                  return (
+                    <div key={id} className="rounded-lg border border-line p-3">
+                      <p className="mb-2 mt-0 text-sm font-semibold text-ink">{question.q}</p>
+                      <p className="mb-1 mt-0 text-xs text-crit">Ta réponse : {answer ? question.choices[answer.choice] : "Réponse incorrecte enregistrée"}</p>
+                      <p className="mb-2 mt-0 text-xs text-good">Réponse attendue : {question.choices[question.answer]}</p>
+                      <p className="mb-0 mt-0 text-xs leading-relaxed text-ink-muted">{misconception?.feedback ?? question.why}</p>
+                    </div>
+                  );
+                })}
+              </div>
             </Card>
           ) : null}
 
