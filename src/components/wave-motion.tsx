@@ -1,5 +1,3 @@
-import { Diagram } from "@/components/content";
-
 function PropagationArrow({ markerId }: { markerId: string }) {
   return (
     <g>
