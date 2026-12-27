@@ -11,7 +11,7 @@ import {
   Step,
   Steps,
 } from "@/components/content";
-import { V1Block } from "@/components/diagrams";
+import { V1Calibration3D } from "@/components/inspection-3d";
 
 export function EtalonnageChapter() {
   return (
@@ -30,7 +30,7 @@ export function EtalonnageChapter() {
         et à la vérification de paramètres tels que la base de temps, le zéro, le point d'émergence,
         l'angle et les performances de l'équipement.
       </p>
-      <V1Block />
+      <V1Calibration3D />
       <Grid3>
         <Callout kind="important" title="Point C — palpeur d'angle">
           <p className="mb-0">
