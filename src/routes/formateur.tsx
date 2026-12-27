@@ -243,7 +243,7 @@ function FormateurPage() {
 
   return (
     <article className="formateur-page mx-auto max-w-6xl pb-10">
-      <header className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+      <header className="formateur-hero mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="mb-2 inline-flex items-center gap-2 rounded-full bg-ol-soft px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-ol">
             <span className="size-1.5 rounded-full bg-ol" /> Formateur UT2 · 100 % local
@@ -258,8 +258,8 @@ function FormateurPage() {
       </nav>
 
       {/* Tableau de bord global : avancement du cours entier */}
-      <section ref={dashboardRef} id="tableau-de-bord" className="mb-8 scroll-mt-24">
-        <Card>
+      <section ref={dashboardRef} id="tableau-de-bord" className="formateur-overview mb-8 scroll-mt-24">
+        <Card className="formateur-overview-card">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="mt-0 mb-0 font-sans text-lg">Avancement du cours</h2>
             <span className="font-mono text-sm tabular-nums text-ink-muted">
@@ -317,7 +317,7 @@ function FormateurPage() {
 
       {/* Séance guidée de révision complète */}
       {guided ? (
-        <section ref={guidedRef} id="seance-guidee" className="mb-10 scroll-mt-2">
+        <section ref={guidedRef} id="seance-guidee" className="formateur-guided-session mb-10 scroll-mt-24">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2
               ref={guidedHeadingRef}
@@ -464,7 +464,7 @@ function FormateurPage() {
       ) : null}
 
       {/* Plan de révision complet des 9 chapitres */}
-      <section ref={planRef} id="plan" className="mb-10 scroll-mt-24">
+      <section ref={planRef} id="plan" className="formateur-plan mb-10 scroll-mt-24">
         <H3 id="competences">Plan de révision — les 9 chapitres</H3>
         <p className="-mt-1 mb-4 text-sm text-ink-muted">
           Ordre de travail conseillé par ton formateur : révisions dues et lacunes d'abord,
