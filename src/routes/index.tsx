@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Card, Tag } from "@/components/content";
 import { AScanHero } from "@/components/diagrams";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { CHAPTERS, TOOLS } from "@/lib/nav";
 import { guidedProgress, isGuidedResumable } from "@/lib/pedagogy/course-plan";
 import { dueSkills, globalMastery } from "@/lib/pedagogy/engine";
